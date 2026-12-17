@@ -32,7 +32,7 @@ cd site && python3 -m http.server 8000
 
 - 原文：国家卫生健康委员会《成人肥胖食养指南（2024年版）》附录 3（[PDF](https://www.nhc.gov.cn/wjw/c100378/202402/afd5dda4bd6745fda10aad8d43a16369/files/1732845128308_77058.pdf)）。PDF 不进仓库，下载与校验方法见 `data/nhc-2024/README.md`。
 - `scripts/build_food_pool_nhc.py` 用 `pdftotext -bbox-layout`（poppler-utils）按表格几何切分餐次，结合 `data/nhc-2024/byc.json` 的食材分类，生成 `site/nhc-data.js`。同样输入得到同样字节，生成文件不要手改。
-- 食材图片均为统一风格生成的白底实物图，清单见 `site/assets/food/SOURCES.md`。
+- 食材图与做法示意图均为统一风格生成的白底实物图，清单见 `site/assets/food/SOURCES.md` 与 `site/assets/methods/SOURCES.md`。
 
 ## 开发与验证
 

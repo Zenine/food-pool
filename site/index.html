@@ -806,6 +806,40 @@
       gap: 12px;
     }
 
+    .recipe-method {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      padding: 8px 12px 8px 8px;
+      border-radius: 12px;
+      background: #f6f8f3;
+    }
+
+    .recipe-method img {
+      width: 72px;
+      height: 72px;
+      flex: none;
+      object-fit: contain;
+      border-radius: 8px;
+      mix-blend-mode: multiply;
+    }
+
+    .recipe-method figcaption {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .recipe-method strong {
+      color: var(--green-strong);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
     .recipe-title-row {
       display: flex;
       align-items: flex-start;
@@ -2552,6 +2586,17 @@
       `;
     }
 
+    function recipeMethodHtml(recipe) {
+      const template = templateById[recipe.templateId];
+      if (!template) return "";
+      return `
+        <figure class="recipe-method">
+          <img src="assets/methods/${template.id}.webp" alt="${template.title}做法示意" loading="lazy" onerror="this.parentElement.remove();">
+          <figcaption><strong>做法示意 · ${template.title}</strong>${template.keyPoint}</figcaption>
+        </figure>
+      `;
+    }
+
     function renderRecipeCard(recipe) {
       const seasonChip = isSeasonal(recipe) ? `<span class="chip seasonal">时令</span>` : "";
       const card = document.createElement("article");
@@ -2564,6 +2609,7 @@
             <span class="score">${recipe.scoreLabel || `${recipe.score} 分`}</span>
           </div>
           <div class="chip-row">${seasonChip}${recipe.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}</div>
+          ${recipeMethodHtml(recipe)}
           ${recipeExecutionHtml(recipe)}
           <div class="recipe-block">
             <span class="recipe-label">所需食材</span>

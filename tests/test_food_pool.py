@@ -958,3 +958,19 @@ def test_recipe_combo_image_shows_every_selected_food() -> None:
     assert result["count"] == 5
     assert result["imgs"] == 5
     assert "--combo-count: 5" in result["html"]
+
+
+def test_recipe_card_shows_cooking_method_illustration() -> None:
+    result = run_food_pool_probe(
+        """
+(() => COOKING_TEMPLATES.map((t) => ({ id: t.id, html: recipeMethodHtml({ templateId: t.id }) })))()
+"""
+    )
+    assert len(result) == 6
+    for item in result:
+        assert f'src="assets/methods/{item["id"]}.webp"' in item["html"]
+        assert "做法示意" in item["html"]
+        assert (SITE_ROOT / "assets" / "methods" / f'{item["id"]}.webp').is_file()
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    assert "${recipeMethodHtml(recipe)}" in html
+    assert "成品菜谱示意图" not in html
