@@ -36,7 +36,8 @@ cd site && python3 -m http.server 8000
 
 ## 开发与验证
 
-- `bash scripts/verify.sh`：运行 pytest 测试（页面逻辑测试通过 Node.js 执行页面脚本，需要本机有 Node.js）。
+- `bash scripts/verify.sh`：先用 `scripts/check_contrast.py` 校验关键文字对比度（WCAG AA），再运行 pytest 测试（页面逻辑测试通过 Node.js 执行页面脚本，需要本机有 Node.js）。
+- `python3 scripts/check_layout.py`：手动运行的版式检查（需要 Python Playwright 与 Chromium），在 320–1280px 六档宽度下查横向滚动、元素重叠和按钮折行；加 `--screenshots <目录>` 另存电脑与手机整页截图。
 - 推送到 `main` 后，GitHub Actions 先跑测试，再把 `site/` 目录发布到 GitHub Pages。
 
 ## 说明

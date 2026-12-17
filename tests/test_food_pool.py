@@ -815,3 +815,116 @@ def test_food_pool_search_box_and_collapsed_more_group_markup() -> None:
     assert "更多（卫健委指南）" in html
     assert "createElement(\"details\")" in html
     assert "<details open" not in html, "更多分组默认折叠"
+
+
+# ---- 界面美化（2026-12-17 AGY 建议落地）的静态断言 ----
+
+def page_css() -> str:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    match = re.search(r"<style>(?P<css>[\s\S]*?)</style>", html)
+    assert match is not None, "页面应包含内联样式"
+    return match.group("css")
+
+
+def media_blocks(css: str, query: str) -> list[str]:
+    """返回所有以 @media <query> 开头的块的内部文本。"""
+    blocks = []
+    start = css.find(f"@media {query}")
+    while start != -1:
+        pos = css.index("{", start)
+        depth = 0
+        for end in range(pos, len(css)):
+            depth += {"{": 1, "}": -1}.get(css[end], 0)
+            if depth == 0:
+                break
+        blocks.append(css[pos + 1 : end])
+        start = css.find(f"@media {query}", end)
+    return blocks
+
+
+def top_level_css(css: str) -> str:
+    """去掉所有 @media 块，只留基础规则。"""
+    for query in set(re.findall(r"@media ([^{]+?) \{", css)):
+        for block in media_blocks(css, query):
+            css = css.replace(block, "")
+    return css
+
+
+def rule_body(css: str, selector: str) -> str | None:
+    """返回最后一条选择器列表包含 selector 的规则体。"""
+    found = None
+    for match in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+        selectors = [s.strip() for s in match.group(1).split(",")]
+        if selector in selectors:
+            found = match.group(2)
+    return found
+
+
+def test_beautify_has_focus_visible_rule() -> None:
+    css = page_css()
+    assert re.search(r":focus-visible[^{]*\{[^}]*outline:\s*2px solid", css), "可点元素应有统一的 :focus-visible 焦点框"
+
+
+def test_beautify_reduced_motion_turns_off_animation() -> None:
+    blocks = media_blocks(page_css(), "(prefers-reduced-motion: reduce)")
+    assert blocks, "应有 prefers-reduced-motion: reduce 媒体查询"
+    body = "".join(blocks)
+    assert "transition-duration: 0.01ms !important" in body
+    assert "animation-duration: 0.01ms !important" in body
+    assert "transform: none !important" in body
+
+
+def test_beautify_hover_only_on_fine_pointer() -> None:
+    css = page_css()
+    hover_css = "".join(media_blocks(css, "(hover: hover) and (pointer: fine)"))
+    outside = css
+    for block in media_blocks(css, "(hover: hover) and (pointer: fine)"):
+        outside = outside.replace(block, "")
+    assert ".food-card:hover" in hover_css
+    assert ":hover" not in outside, "悬停样式应只在可悬停的精确指针设备上生效"
+
+
+def test_beautify_nhc_source_link_is_styled() -> None:
+    body = rule_body(top_level_css(page_css()), ".nhc-source a")
+    assert body is not None and re.search(r"(?<![-\w])color:\s*(#|var\()", body), "卫健委原文链接应有站内配色，不能是浏览器默认蓝"
+
+
+def test_beautify_template_match_beats_template_card_p() -> None:
+    css = page_css()
+    body = rule_body(css, ".template-card .template-match")
+    assert body is not None, ".template-match 需用 .template-card .template-match 提高权重，才能覆盖 .template-card p 的灰色"
+    assert re.search(r"(?<![-\w])color:\s*(#|var\()", body)
+
+
+def test_beautify_food_grid_two_columns_on_phones() -> None:
+    css = page_css()
+    for block in media_blocks(css, "(max-width: 480px)"):
+        food_grid = rule_body(block, ".food-grid")
+        assert food_grid is None or "1fr;" not in food_grid.replace("minmax(0, 1fr)", ""), "480px 以下不应退回单列"
+    narrow = "".join(media_blocks(css, "(max-width: 340px)"))
+    assert re.search(r"\.food-grid\s*\{\s*grid-template-columns:\s*1fr;", narrow), "只有 340px 及以下才退回单列"
+    assert re.search(r"repeat\(2, minmax\(0, 1fr\)\)", rule_body(top_level_css(css), ".food-grid") or "")
+
+
+def test_beautify_food_images_are_not_cropped() -> None:
+    body = rule_body(top_level_css(page_css()), ".food-card img")
+    assert body is not None and "object-fit: contain" in body
+
+
+def test_beautify_typography_weights_and_line_height() -> None:
+    css = page_css()
+    assert not re.search(r"font-weight:\s*(800|900)", css), "小字与标题不再用 800/900 字重"
+    h1 = rule_body(top_level_css(css), "h1")
+    assert h1 is not None
+    line_height = float(re.search(r"line-height:\s*([\d.]+)", h1).group(1))
+    assert line_height >= 1.1, "h1 行高放宽到约 1.14"
+    assert "-webkit-font-smoothing: antialiased" in css
+
+
+def test_beautify_contrast_check_runs_in_verify() -> None:
+    verify = (ROOT / "scripts" / "verify.sh").read_text(encoding="utf-8")
+    assert "check_contrast.py" in verify
+    completed = subprocess.run(
+        ["python3", str(ROOT / "scripts" / "check_contrast.py")], capture_output=True, text=True
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
