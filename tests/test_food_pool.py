@@ -1,0 +1,817 @@
+import json
+import re
+import subprocess
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE_ROOT = ROOT / "site"
+FOOD_POOL_PAGE = SITE_ROOT / "index.html"
+WORKFLOW = ROOT / ".github" / "workflows" / "pages.yml"
+
+
+NHC_DATA_FILE = FOOD_POOL_PAGE.parent / "nhc-data.js"
+NHC_BUILD_SCRIPT = ROOT / "scripts" / "build_food_pool_nhc.py"
+NHC_SOURCE_DIR = ROOT / "data" / "nhc-2024"
+
+ORIGINAL_FOOD_IDS = [
+    "sweet-potato", "purple-sweet-potato", "quinoa", "tricolor-quinoa", "oats", "brown-rice", "millet-rice",
+    "mixed-grain-bun", "soba", "corn", "potato", "taro", "lotus-root", "yam", "pumpkin", "black-rice",
+    "whole-wheat-pasta", "beans", "shrimp", "fish", "chicken", "chicken-leg", "egg", "tofu", "dried-tofu",
+    "tofu-skin", "edamame", "lean-pork", "lean-beef", "skinless-duck", "lean-lamb", "crayfish", "shellfish",
+    "spinach", "lettuce", "water-spinach", "chrysanthemum", "youmaicai", "bok-choy", "chinese-broccoli",
+    "broccoli", "cauliflower", "cabbage", "purple-cabbage", "napa", "shiitake", "mushroom", "wood-ear",
+    "oyster-mushroom", "enoki", "king-oyster", "shimeji", "cucumber", "tomato", "celery", "winter-melon",
+    "zucchini", "radish", "carrot", "bitter-melon", "loofah", "celtuce", "eggplant", "pepper", "kelp",
+    "wakame", "nori", "apple", "cherry", "strawberry", "blueberry", "grapefruit", "walnut", "almond",
+]
+
+# 药食同源材料：一律不进食材池和食谱显示（项目约定排除的 32 种）
+BANNED_MEDICINAL_FOODS = [
+    "八角茴香", "决明子", "小茴香", "当归", "枳椇子", "桂花", "桑叶", "桔梗", "槐花", "橘皮",
+    "火麻仁", "玉竹", "玫瑰", "甜杏仁", "白茅根", "百合", "砂仁", "紫苏籽", "罗汉果", "肉桂",
+    "花椒", "茯苓", "荷叶", "莱菔子", "菊花", "蒲公英", "郁李仁", "酸枣仁", "黄精", "黄芪",
+    "黄菊花", "黑胡椒",
+]
+NOT_THE_MATERIAL = ["桂花鱼"]  # 菜名含“桂花”二字，实为鱼
+
+
+def run_food_pool_probe(probe: str) -> dict:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    script_match = re.search(r"<script>\n(?P<script>[\s\S]*?)\n  </script>", html)
+    assert script_match is not None, "Food Pool 页面应包含内联脚本"
+
+    script = script_match.group("script")
+    event_setup_marker = "    document.querySelector('[data-action=\"random\"]')"
+    assert event_setup_marker in script, "测试探针需要能截取纯函数定义区"
+    definitions = script[: script.index(event_setup_marker)]
+    if NHC_DATA_FILE.exists():
+        definitions = NHC_DATA_FILE.read_text(encoding="utf-8") + "\n" + definitions
+
+    node_program = f"""
+const vm = require("vm");
+const definitions = {json.dumps(definitions)};
+const probe = {json.dumps(probe)};
+const result = vm.runInNewContext(`${{definitions}}\n${{probe}}`, {{}});
+console.log(JSON.stringify(result));
+"""
+    completed = subprocess.run(
+        ["node", "-"],
+        input=node_program,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return json.loads(completed.stdout)
+
+
+def test_food_pool_page_is_published_from_site_only() -> None:
+    assert FOOD_POOL_PAGE.exists(), "选餐器页面应在 site/index.html 供 GitHub Pages 发布"
+
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    required_fragments = [
+        "<title>食养选餐器 · 减脂家常餐搭配</title>",
+        "recipe-combo-image",
+        "renderRecipeCard",
+        "menuTitle",
+        "dishGroups",
+        "final-recipes",
+        "最终菜谱",
+        "适配原因",
+        "少油改法",
+        "2-4 步做法",
+    ]
+    for fragment in required_fragments:
+        assert fragment in html, f"公开 food-pool 页面缺少片段：{fragment}"
+
+    assert "成品菜谱示意图" not in html, "推荐区不能再使用容易误导的抽象成品示意图"
+    assert "const RECIPES" not in html, "最终菜谱已改为按当前选择动态生成，不应继续保留旧的静态菜谱池"
+
+
+def test_food_pool_uses_chinese_home_kitchen_food_pool() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    retained_foods = ["藜麦", "三色藜麦", "全麦意面", "西葫芦"]
+    for food in retained_foods:
+        assert food in html, f"用户指定保留的食材不应移除：{food}"
+
+    common_foods = [
+        "小米 / 二米饭",
+        "杂粮馒头",
+        "去皮鸡腿",
+        "豆皮 / 千张",
+        "花甲 / 蛤蜊",
+        "空心菜",
+        "茼蒿",
+        "芹菜",
+        "木耳",
+        "平菇",
+        "白萝卜",
+        "胡萝卜",
+        "苦瓜",
+        "丝瓜",
+        "莴笋",
+    ]
+    for food in common_foods:
+        assert food in html, f"Food Pool 应补充中国家常常见食材：{food}"
+
+    uncommon_foods = ["无糖希腊酸奶", "乳清蛋白", "三文鱼", "金枪鱼", "火鸡肉"]
+    for food in uncommon_foods:
+        assert food not in html, f"Food Pool 默认池不应保留中国家常不常见项：{food}"
+
+    assert "荞麦面半份" in html
+    assert "不和米饭叠加" in html
+
+
+def test_food_pool_diabetes_friendly_food_notes_and_meal_guidance() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    updated_note_fragments = [
+        "纯燕麦片 / 水煮 / 非速溶甜麦片",
+        "半根左右",
+        "不叠米饭",
+        "拳头量",
+        "晚餐减半",
+        "蒸煮后放凉更稳",
+        "避免油炸",
+        "2-3 个小芋头内",
+        "淀粉类蔬菜，清炒或凉拌",
+        "适量，升糖略快",
+        "尽量 100% 荞麦",
+        "少酱汁",
+        "去皮少油，不等于带皮鸡腿",
+        "不卤肉、不红烧糖汁",
+    ]
+    for fragment in updated_note_fragments:
+        assert fragment in html, f"Food Pool 应更新食材备注：{fragment}"
+
+    meal_guidance_fragments = [
+        "吃饭顺序：蔬菜→蛋白/肉→主食",
+        "主食吃硬不吃软、放凉一点更稳",
+        "勾芡、糖醋、红烧糖汁、蜜汁、照烧甜酱、重油卤肉、软烂粥",
+        "清蒸、白灼、汤煮、凉拌、少油快炒",
+        "晚餐七八分饱，主食减量",
+    ]
+    for fragment in meal_guidance_fragments:
+        assert fragment in html, f"组合分析或做法模板应提示控糖友好做法：{fragment}"
+
+
+def test_food_pool_source_note_mentions_snacks_fruit_nuts_and_optional_fasting() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    lifestyle_fragments = [
+        "水果放加餐，不默认随正餐",
+        "低 GI 水果包括苹果、樱桃、草莓、蓝莓、柚子",
+        "核桃仁、杏仁按 1 小把 / 周或 10-15g 控量",
+        "12 小时夜间轻断食是可选习惯，不是强制医学建议",
+    ]
+    for fragment in lifestyle_fragments:
+        assert fragment in html, f"source-note 附近应补充非交互提示：{fragment}"
+
+
+def test_food_pool_aligns_with_hospital_exchange_table_notes() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    exchange_fragments = [
+        "食物交换份对照",
+        "鸡肉、瘦牛肉片、鱼类、明虾 / 河虾、鸡蛋、南 / 北豆腐",
+        "纯牛奶放早餐或加餐",
+        "主食优先玉米、燕麦、红薯、山药、南瓜、土豆",
+        "少选白面条、白馒头和包子",
+        "按 1 拳 / 天",
+        "核桃仁、杏仁按 1 小把 / 周",
+        "明虾 / 河虾",
+        "鱼类（鲈鱼 / 草鱼）",
+        "南 / 北豆腐",
+        "瘦牛肉片",
+    ]
+    for fragment in exchange_fragments:
+        assert fragment in html, f"Food Pool 应对齐食物交换份表：{fragment}"
+
+
+def test_food_pool_expands_meat_variety_without_turkey() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    added_proteins = [
+        "去皮鸭肉",
+        "羊里脊 / 羊腿瘦肉",
+        "小龙虾",
+    ]
+    for food in added_proteins:
+        assert food in html, f"想肉区应补充用户认可的变化项：{food}"
+
+    guidance_fragments = [
+        "鸭肉只选去皮瘦肉",
+        "白萝卜清炖后撇油",
+        "小龙虾算蛋白",
+        "避开麻辣重油和浓汤汁",
+    ]
+    for fragment in guidance_fragments:
+        assert fragment in html, f"新增肉类变化项应带有频率和少油提醒：{fragment}"
+
+    assert "turkey" not in html
+    assert "火鸡" not in html
+
+
+def test_food_pool_corrects_requested_food_images_and_edamame_label() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    expected_image_keys = [
+        "tricolor-quinoa",
+        "millet-rice",
+        "mixed-grain-bun",
+        "taro",
+        "lotus-root",
+        "chicken-leg",
+        "tofu-skin",
+        "water-spinach",
+        "youmaicai",
+        "wood-ear",
+        "oyster-mushroom",
+        "radish",
+        "carrot",
+        "bitter-melon",
+        "loofah",
+        "celtuce",
+    ]
+    for key in expected_image_keys:
+        assert key in html, f"应为用户点名的食材配置专用图片 key：{key}"
+
+    wrong_image_reuses = [
+        '"millet-rice": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Reis_-_Sorte_C_voll.jpg"',
+        '"mixed-grain-bun": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Rolled_Oats.jpg',
+        '"chicken-leg": "https://commons.wikimedia.org/wiki/Special:FilePath/Raw%20chicken%20slices.jpg',
+        '"tofu-skin": "https://commons.wikimedia.org/wiki/Special:FilePath/1%20bowl%20of%20100g%20Kaiyang-flavor%20dried%20tofu.jpg',
+        '"water-spinach": "https://commons.wikimedia.org/wiki/Special:FilePath/Spinach%20leaves.jpg',
+        'celery: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Iceberg_lettuce_in_SB.jpg',
+        '"wood-ear": "https://upload.wikimedia.org/wikipedia/commons/0/01/ChampignonMushroom.jpg"',
+        'radish: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Benincasa_hispida_compose.jpg',
+        'carrot: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Green-Yellow-Red-Pepper-2009.jpg',
+        '"bitter-melon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/ARS_cucumber.jpg',
+        'loofah: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/ARS_cucumber.jpg',
+        'celtuce: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Iceberg_lettuce_in_SB.jpg',
+    ]
+    for wrong_image in wrong_image_reuses:
+        assert wrong_image not in html, f"不能继续复用明显不匹配的图片：{wrong_image}"
+
+    assert "毛豆属于豆类蛋白，也有碳水" in html
+
+
+def test_food_pool_uses_better_requested_ingredient_images() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    requested_image_fragments = [
+        "assets/food/potato.",
+        "assets/food/taro.",
+        "assets/food/lotus-root.",
+        "assets/food/beans.",
+        "assets/food/shrimp.",
+        "assets/food/tofu-skin.",
+        "assets/food/chicken.",
+        "assets/food/spinach.",
+        "assets/food/wood-ear.",
+        "assets/food/oyster-mushroom.",
+        "assets/food/celery.",
+        "assets/food/chrysanthemum.",
+        "assets/food/winter-melon.",
+        "assets/food/bitter-melon.",
+        "assets/food/loofah.",
+    ]
+    for fragment in requested_image_fragments:
+        assert fragment in html, f"用户点名优化的食材图片应换成更贴近厨房食材的图源：{fragment}"
+
+
+def test_food_pool_food_images_are_local_assets() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    assert "fonts.googleapis.com" not in html
+    assert "fonts.gstatic.com" not in html
+    assert "项目开源" in html
+    assert "https://github.com/Zenine/food-pool" in html
+    assert "nudge" not in html
+    assert "不能替代营养师建议" in html
+    assert "食材图片已本地化" not in html
+    assert "推荐区展示食材组合图" not in html
+
+    image_map = re.search(r"const FOOD_IMAGE_URLS = \{(?P<body>[\s\S]*?)\n    \};", html)
+    assert image_map is not None, "Food Pool 应保留食材图片映射"
+
+    body = image_map.group("body")
+    remote_hosts = ["upload.wikimedia.org", "commons.wikimedia.org", "wikipedia.org"]
+    for host in remote_hosts:
+        assert host not in body, f"食材图片不应继续依赖外链域名：{host}"
+
+    local_paths = re.findall(r'"(assets/food/[^"]+\.(?:jpg|jpeg|png|webp|gif|svg))"', body)
+    assert len(local_paths) >= 50, "食材池图片应批量拉到本地，而不是只处理少数几张"
+
+    sources = FOOD_POOL_PAGE.parent / "assets" / "food" / "SOURCES.md"
+    assert sources.exists(), "本地化图片需要保留来源记录，便于后续追溯和换图"
+    sources_text = sources.read_text(encoding="utf-8")
+
+    for relative_path in local_paths:
+        asset = FOOD_POOL_PAGE.parent / relative_path
+        assert asset.exists(), f"本地食材图片缺失：{relative_path}"
+        assert asset.stat().st_size > 1024, f"本地食材图片文件过小，可能下载失败：{relative_path}"
+        assert asset.name in sources_text, f"本地食材图片缺少来源记录：{asset.name}"
+
+
+def test_food_pool_adds_optional_fruit_and_nut_interactions() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    interaction_fragments = [
+        'data-step="snack"',
+        'data-role="snack-grid"',
+        '可选加餐：水果 / 坚果',
+        'FOODS.snacks',
+        'state.snacks',
+        'group === "snack"',
+        '苹果',
+        '樱桃',
+        '草莓',
+        '蓝莓',
+        '柚子',
+        '核桃仁',
+        '杏仁',
+        'assets/food/apple.webp',
+        'assets/food/cherry.webp',
+        'assets/food/strawberry.webp',
+        'assets/food/blueberry.webp',
+        'assets/food/grapefruit.webp',
+        'assets/food/walnut.webp',
+        'assets/food/almond.webp',
+        '水果合计按 1 拳 / 天',
+        '核桃仁、杏仁按 1 小把 / 周或 10-15g 控量',
+    ]
+    for fragment in interaction_fragments:
+        assert fragment in html, f"Food Pool 应把水果/坚果做成可选加餐交互项：{fragment}"
+
+    result = run_food_pool_probe(
+        """
+state.snacks = ["apple", "walnut"];
+({
+  snacks: state.snacks,
+  names: selectedNames(state.snacks),
+  analysis: buildAnalysis()
+});
+"""
+    )
+    assert result["snacks"] == ["apple", "walnut"]
+    assert result["names"] == "苹果 + 核桃仁"
+    assert any("可选加餐：苹果 + 核桃仁" in item for item in result["analysis"])
+
+
+def test_food_pool_final_recipes_are_execution_cards_with_cooking_templates() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    execution_card_fragments = [
+        "执行卡",
+        "工具",
+        "耗时",
+        "难度",
+        "家人加量",
+        "关键判断",
+        "失败兜底",
+        "templateId",
+    ]
+    for fragment in execution_card_fragments:
+        assert fragment in html, f"最终菜谱卡应像程序员做饭指南一样给出可执行信息：{fragment}"
+
+    template_fragments = [
+        "做法模板",
+        "COOKING_TEMPLATES",
+        "renderCookingTemplates",
+        "白灼模板",
+        "汤煮模板",
+        "少油快炒模板",
+        "清蒸模板",
+        "凉拌模板",
+        "蒸后拌模板",
+    ]
+    for fragment in template_fragments:
+        assert fragment in html, f"页面应提供可复用做法模板：{fragment}"
+
+
+def test_food_pool_final_recipe_waits_for_template_and_uses_selected_foods() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    required_flow_fragments = [
+        'data-step="template"',
+        'data-role="template-grid"',
+        'data-role="state-template"',
+        'data-role="summary-template"',
+        'templateId: null',
+        "selectTemplate",
+        "canBuildFinalRecipe",
+        "buildFinalRecipe",
+        "先选完主食、蛋白、蔬菜和做法模板",
+    ]
+    for fragment in required_flow_fragments:
+        assert fragment in html, f"最终菜谱应等到选完做法模板后再生成：{fragment}"
+
+    assert "recommendRecipes()" not in html, "最终菜谱不应再从预设菜谱里按分数硬推荐"
+    assert "scoreRecipe(" not in html, "最终菜谱不应用和当前食材弱相关的打分结果"
+
+
+def test_food_pool_prescreens_templates_and_splits_final_menu_dishes() -> None:
+    result = run_food_pool_probe(
+        """
+state.carb = "oats";
+state.protein = "fish";
+state.fibers = ["purple-cabbage", "celtuce"];
+state.templateId = "blanch";
+const templates = recommendedTemplates().map((template) => template.id);
+const recipe = buildFinalRecipe();
+({
+  templates,
+  menuTitle: recipe.menuTitle,
+  dishGroups: recipe.dishGroups,
+  steps: recipe.steps
+});
+"""
+    )
+
+    assert 1 <= len(result["templates"]) <= 3
+    assert "blanch" in result["templates"]
+    assert "cold-mix" in result["templates"]
+    assert "steam-pan" not in result["templates"], "不匹配的模板应被强制隐藏"
+    assert result["menuTitle"] == "白灼鱼类（鲈鱼 / 草鱼） + 凉拌紫甘蓝、莴笋 + 燕麦"
+    assert result["dishGroups"] == ["白灼鱼类（鲈鱼 / 草鱼）", "凉拌紫甘蓝、莴笋", "燕麦"]
+    assert any("紫甘蓝、莴笋" in step and "凉拌" in step for step in result["steps"])
+
+
+def test_food_pool_borrows_polished_lovable_layout_patterns() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    required_fragments = [
+        'class="brand-lockup"',
+        'Food Pool · 食养选餐器',
+        'class="hero-title-line"',
+        'class="season-options"',
+        'data-action="season"',
+        'data-role="season-current"',
+        'data-season="auto"',
+        'data-season="spring"',
+        'class="meal-progress"',
+        'data-role="progress-carb"',
+        'data-role="progress-protein"',
+        'data-role="progress-fiber"',
+        'data-role="progress-template"',
+        "setSeasonFilter",
+        "updateProgress",
+        "is-current-season",
+        "aria-current",
+        "自动 · 当前",
+    ]
+    for fragment in required_fragments:
+        assert fragment in html, f"Food Pool 应借鉴 Lovable 版的 Hero、时令按钮组和四步进度：{fragment}"
+
+    assert "<select id=\"seasonFilter\"" not in html, "时令筛选应从下拉框改成更适合移动端的按钮组"
+
+
+def test_food_pool_random_meal_button_explains_its_effect() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    required_fragments = [
+        'class="quick-random-card"',
+        'aria-label="快捷配餐"',
+        '一键随机生成一餐',
+        'aria-describedby="random-help"',
+        '不知道怎么选时点这里',
+        '自动按当前时令填好主食、蛋白、蔬菜和做法模板',
+        '水果 / 坚果加餐仍需自己手动选',
+    ]
+    for fragment in required_fragments:
+        assert fragment in html, f"随机配餐入口需要更明确说明按钮作用：{fragment}"
+
+
+def test_food_pool_auto_season_highlights_current_date_season() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    required_fragments = [
+        'seasonFilter: "auto"',
+        "const currentSeason = getCurrentSeason();",
+        'button.classList.toggle("is-current-season", current)',
+        'button.setAttribute("aria-current", "date")',
+        '自动 · 当前',
+    ]
+    for fragment in required_fragments:
+        assert fragment in html, f"自动时令应读取当前日期并高亮当前季节按钮：{fragment}"
+
+    result = run_food_pool_probe(
+        """
+const RealDate = Date;
+Date = class extends RealDate {
+  constructor(...args) {
+    if (args.length === 0) return new RealDate(2026, 4, 21);
+    return new RealDate(...args);
+  }
+  static now() { return new RealDate(2026, 4, 21).getTime(); }
+};
+state.seasonFilter = "auto";
+({ active: activeSeason(), current: getCurrentSeason() });
+"""
+    )
+    assert result == {"active": "spring", "current": "spring"}
+
+
+def test_food_pool_mobile_recipe_cards_stack_cleanly() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    start = html.index("@media (max-width: 720px)")
+    depth, pos = 0, html.index("{", start)
+    for pos in range(pos, len(html)):
+        depth += {"{": 1, "}": -1}.get(html[pos], 0)
+        if depth == 0:
+            break
+    block = html[start : pos + 1]
+    assert re.search(r"\.recipe-card\s*{\s*grid-template-columns:\s*1fr;", block)
+    assert re.search(
+        r"\.recipe-combo-image\s*{[\s\S]*?grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);",
+        block,
+    )
+
+
+def test_food_pool_plate_shows_hand_portion_guidance() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    required_fragments = [
+        'class="plate-portion"',
+        '半盘蔬菜 / 高纤维',
+        '约 2 个拳头；中晚餐约 250g',
+        '约 1 个掌心；午晚各一掌',
+        '约 0.5-1 个拳头；晚餐偏 0.5 拳',
+        '补到约 2 个拳头 / 半盘以上',
+    ]
+    for fragment in required_fragments:
+        assert fragment in html, f"减脂餐盘应直接标注拳头/掌心份量：{fragment}"
+
+
+def test_food_pool_final_recipe_does_not_sit_under_sticky_analysis_panel() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+
+    desktop_media = re.search(r"@media \(min-width: 1040px\) \{(?P<body>[\s\S]*?)\n    \}", html)
+    assert desktop_media is not None, "桌面布局应有专门的 1040px 断点"
+
+    body = desktop_media.group("body")
+    assert 'class="main-column"' in html, "四步选择与最终菜谱应包在同一个左列容器中，避免右侧分析面板撑出空白"
+    assert re.search(r"\.main-column\s*\{[\s\S]*?display:\s*grid;", html), "左列容器应自己管理四步选择与最终菜谱的垂直间距"
+    assert re.search(r"\.main-column\s*\{[\s\S]*?grid-column:\s*1\s*/\s*2;", body), "桌面端四步选择和最终菜谱应共同留在左列"
+    assert re.search(
+        r"\.recipe-catalog\s*\{[\s\S]*?grid-column:\s*1\s*/\s*2;",
+        body,
+    ), "桌面端最终菜谱应留在左列，避免被右侧 sticky 组合分析盖住"
+    assert html.index('class="main-column"') < html.index('class="recipe-catalog"') < html.index('class="result-panel"'), "最终菜谱应紧跟四步选择，不再被右侧组合分析的高度隔开"
+    assert re.search(r"\.result-panel\s*\{[\s\S]*?position:\s*sticky;", body)
+
+
+def test_pages_workflow_publishes_only_site_directory() -> None:
+    assert WORKFLOW.exists(), "需要 GitHub Pages Actions workflow"
+
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+
+    required_fragments = [
+        "actions/configure-pages",
+        "actions/upload-pages-artifact",
+        "actions/deploy-pages",
+        "path: site",
+        "pages: write",
+        "id-token: write",
+    ]
+    for fragment in required_fragments:
+        assert fragment in workflow, f"Pages workflow 缺少片段：{fragment}"
+
+    assert "path: docs" not in workflow, "不能发布整个 docs/ 目录，避免扩大公开面"
+
+
+def test_pages_workflow_runs_site_tests_before_deploy() -> None:
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+
+    test_command = "pytest tests -q"
+    assert test_command in workflow, "Pages workflow 部署前应跑站点测试"
+    assert workflow.index(test_command) < workflow.index("actions/upload-pages-artifact"), (
+        "站点测试应在上传产物之前"
+    )
+    assert "needs: test" in workflow, "deploy job 应依赖测试 job"
+
+
+def test_pages_workflow_uses_node24_ready_actions() -> None:
+    assert WORKFLOW.exists(), "需要 GitHub Pages Actions workflow"
+
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+
+    required_action_versions = {
+        "actions/checkout@v6": "checkout v6 使用 Node.js 24 runtime",
+        "actions/configure-pages@v6": "configure-pages v6 使用 Node.js 24 runtime",
+        "actions/upload-pages-artifact@v5": "upload-pages-artifact v5 间接使用 Node.js 24 的 upload-artifact",
+        "actions/deploy-pages@v5": "deploy-pages v5 使用 Node.js 24 runtime",
+    }
+    for action, reason in required_action_versions.items():
+        assert action in workflow, f"Pages workflow 应升级到 {action} 以消除 Node.js 20 弃用警告：{reason}"
+
+    deprecated_action_versions = [
+        "actions/checkout@v4",
+        "actions/configure-pages@v5",
+        "actions/upload-pages-artifact@v3",
+        "actions/deploy-pages@v4",
+    ]
+    for action in deprecated_action_versions:
+        assert action not in workflow, f"Pages workflow 不应继续使用会触发 Node.js 20 弃用警告的 {action}"
+
+
+def test_public_page_has_no_personal_or_private_markers() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    assert "noindex" not in html, "公开项目允许搜索引擎收录"
+    for word in ["本人", "医院", "肝脏", "nudge", "Zenine/nudge"]:
+        assert word not in html, f"公开页面不应出现个人化或私有项目字样：{word}"
+
+
+
+def strip_not_the_material(text: str) -> str:
+    for word in NOT_THE_MATERIAL:
+        text = text.replace(word, "")
+    return text
+
+
+def test_nhc_data_has_all_84_recipes_by_region_season_kcal() -> None:
+    assert NHC_DATA_FILE.exists(), "应由 scripts/build_food_pool_nhc.py 生成 site/nhc-data.js"
+    result = run_food_pool_probe(
+        """
+({
+  count: NHC_DATA.recipes.length,
+  keys: NHC_DATA.recipes.map((r) => [r.region, r.season, r.kcal].join("|")),
+  meals: NHC_DATA.recipes.map((r) => r.meals.map((m) => m.meal)),
+  oil: NHC_DATA.recipes.map((r) => [r.oil, r.salt]),
+  source: NHC_DATA.source
+});
+"""
+    )
+    assert result["count"] == 84
+    regions = ["东北", "西北", "华北", "华东", "华中", "西南", "华南"]
+    seasons = ["spring", "summer", "autumn", "winter"]
+    expected = {f"{r}|{s}|{k}" for r in regions for s in seasons for k in (1200, 1400, 1600)}
+    assert set(result["keys"]) == expected and len(result["keys"]) == 84
+    for meals in result["meals"]:
+        assert {"早餐", "中餐", "晚餐"} <= set(meals), "每份食谱都应有早餐、中餐、晚餐"
+        assert set(meals) <= {"早餐", "加餐", "中餐", "晚餐"}
+    for oil, salt in result["oil"]:
+        assert oil.endswith("g") and salt.endswith("g"), "每份食谱都应带全天植物油、盐用量"
+    assert "nhc.gov.cn" in result["source"]["url"]
+
+
+def test_nhc_view_defaults_to_east_china_current_season_1600() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    assert '<script src="nhc-data.js"></script>' in html
+    for fragment in ["卫健委食谱", 'data-role="nhc-view"', 'data-role="nhc-region"', 'data-role="nhc-kcal"']:
+        assert fragment in html, f"页面缺少卫健委食谱视图片段：{fragment}"
+
+    result = run_food_pool_probe(
+        """
+const RealDate = Date;
+Date = class extends RealDate {
+  constructor(...args) {
+    if (args.length === 0) return new RealDate(2026, 11, 17);
+    return new RealDate(...args);
+  }
+  static now() { return new RealDate(2026, 11, 17).getTime(); }
+};
+const initial = defaultNhcFilter();
+const shown = filteredNhcRecipes(initial);
+({ initial, shown: shown.map((r) => [r.region, r.season, r.kcal]) });
+"""
+    )
+    assert result["initial"] == {"region": "华东", "season": "winter", "kcal": 1600}
+    assert result["shown"] == [["华东", "winter", 1600]]
+
+
+def test_nhc_recipe_html_shows_meals_dishes_and_oil_salt() -> None:
+    result = run_food_pool_probe(
+        """
+const recipe = filteredNhcRecipes({ region: "华东", season: "spring", kcal: 1600 })[0];
+({ html: nhcRecipeHtml(recipe) });
+"""
+    )
+    html = result["html"]
+    for fragment in ["早餐", "加餐", "中餐", "晚餐", "全天植物油", "盐", "水炒蛋", "鸡蛋50g"]:
+        assert fragment in html, f"卫健委食谱卡片应展示：{fragment}"
+
+
+def test_medicinal_food_materials_never_appear_in_pool_or_recipes() -> None:
+    result = run_food_pool_probe(
+        """
+const recipeHtml = NHC_DATA.recipes.map((r) => nhcRecipeHtml(r)).join("\\n");
+({
+  poolNames: [...allFoods, ...(FOODS.seasonings || [])].map((f) => f.name + " " + f.alt),
+  recipeHtml
+});
+"""
+    )
+    pool_text = strip_not_the_material(" ".join(result["poolNames"]))
+    recipe_text = strip_not_the_material(result["recipeHtml"])
+    data_text = strip_not_the_material(NHC_DATA_FILE.read_text(encoding="utf-8"))
+    for word in BANNED_MEDICINAL_FOODS:
+        assert word not in pool_text, f"药食同源材料不应进食材池：{word}"
+        assert word not in recipe_text, f"药食同源材料不应出现在食谱显示里：{word}"
+        assert word not in data_text, f"药食同源材料不应出现在生成数据里：{word}"
+
+
+def test_nhc_foods_are_merged_with_source_label_and_original_74_remain() -> None:
+    result = run_food_pool_probe(
+        """
+const groups = {
+  carbs: FOODS.carbs, proteins: FOODS.proteins, fibers: FOODS.fibers, snacks: FOODS.snacks
+};
+({
+  originalIds: ORIGINAL_IDS_PLACEHOLDER,
+  presentIds: allFoods.map((f) => f.id),
+  newFoods: allFoods.filter((f) => f.id.startsWith("nhc-")).map((f) => ({ id: f.id, name: f.name, source: f.source, seasonal: f.seasonal })),
+  names: allFoods.map((f) => f.name),
+  seasonings: (FOODS.seasonings || []).map((f) => ({ name: f.name, source: f.source })),
+  groupSizes: Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]))
+});
+""".replace("ORIGINAL_IDS_PLACEHOLDER", json.dumps(ORIGINAL_FOOD_IDS))
+    )
+    assert len(ORIGINAL_FOOD_IDS) == 74
+    assert set(ORIGINAL_FOOD_IDS) <= set(result["presentIds"]), "原有 74 种食材必须仍在"
+    assert len(result["newFoods"]) >= 150, "卫健委食谱的其余食材应全部收进食材池"
+    assert len(set(result["names"])) == len(result["names"]), "同名食材应合并，不能重复出现"
+    for food in result["newFoods"]:
+        assert food["source"] == "卫健委指南 2024", f"新食材应标注来源：{food['name']}"
+    assert result["seasonings"] and all(f["source"] == "卫健委指南 2024" for f in result["seasonings"])
+    names = {f["name"] for f in result["seasonings"]}
+    assert {"植物油", "盐"} <= names
+    for key in ("carbs", "proteins", "fibers", "snacks"):
+        assert result["groupSizes"][key] > 0
+
+
+def test_nhc_new_foods_do_not_carry_disease_related_text() -> None:
+    data = NHC_DATA_FILE.read_text(encoding="utf-8")
+    for word in ["糖尿病", "痛风", "高尿酸", "禁忌", "不宜", "慎用", "忌"]:
+        assert word not in data, f"新增数据不应带疾病相关限量或禁忌文字：{word}"
+
+
+def test_build_food_pool_nhc_script_is_deterministic() -> None:
+    import pytest
+
+    assert NHC_BUILD_SCRIPT.exists(), "应提供 scripts/build_food_pool_nhc.py"
+    if not (NHC_SOURCE_DIR / "dl" / "g.pdf").exists():
+        pytest.skip("原文 PDF 不在本机临时目录，跳过重生成比对")
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        first, second = Path(tmp) / "a.js", Path(tmp) / "b.js"
+        for out in (first, second):
+            subprocess.run(
+                ["python3", str(NHC_BUILD_SCRIPT), "--src", str(NHC_SOURCE_DIR), "--out", str(out)],
+                check=True, capture_output=True, text=True,
+            )
+        assert first.read_bytes() == second.read_bytes()
+        assert first.read_bytes() == NHC_DATA_FILE.read_bytes(), "nhc-data.js 应与生成脚本输出一致"
+
+
+def test_food_pool_two_tiers_common_pool_and_more_group() -> None:
+    result = run_food_pool_probe(
+        """
+({
+  foods: allFoods.map((f) => ({ id: f.id, name: f.name, tier: foodTier(f), eastCount: f.eastCount || 0 })),
+  steady: steadyMeals().map((m) => [m[0], m[1], ...m[2]]),
+  modelAll: Object.fromEntries(["carbs", "proteins", "fibers", "snacks"].map((g) => {
+    const model = foodGridModel(g, "");
+    return [g, { common: model.common.length, more: model.more.length, openMore: model.openMore }];
+  })),
+  search: foodGridModel("fibers", "马兰头"),
+  searchNone: foodGridModel("fibers", "不存在的食材xyz")
+});
+"""
+    )
+    foods = result["foods"]
+    common = [f for f in foods if f["tier"] == "common"]
+    more = [f for f in foods if f["tier"] == "more"]
+    assert {f["tier"] for f in foods} == {"common", "more"}
+    common_ids = {f["id"] for f in common}
+    assert set(ORIGINAL_FOOD_IDS) <= common_ids, "常用池必须包含原有 74 种"
+    assert 85 <= len(common) <= 140, f"常用池数量应在合理范围：{len(common)}"
+    assert more, "其余食材应进更多分组"
+
+    east_common = [f for f in foods if f["id"].startswith("nhc-") and f["eastCount"] >= 2]
+    assert east_common, "华东食谱出现 ≥2 次的卫健委食材应存在"
+    for f in foods:
+        if f["id"].startswith("nhc-"):
+            assert (f["tier"] == "common") == (f["eastCount"] >= 2), f"常用池判定应为华东出现 ≥2 次：{f['name']}"
+
+    steady_ids = {i for meal in result["steady"] for i in meal}
+    assert steady_ids <= common_ids, "随机搭配只能从常用池抽取"
+
+    for group, info in result["modelAll"].items():
+        assert info["openMore"] is False, f"更多分组默认折叠：{group}"
+    search = result["search"]
+    assert any(f["name"] == "马兰头" for f in search["common"] + search["more"]), "搜索应能匹配马兰头"
+    assert search["openMore"] == bool(search["more"]), "搜索命中更多分组时自动展开"
+    assert result["searchNone"]["common"] == [] and result["searchNone"]["more"] == []
+
+
+def test_food_pool_search_box_and_collapsed_more_group_markup() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    assert 'type="search"' in html and 'data-role="food-search"' in html, "页面顶部应有搜索框"
+    assert "更多（卫健委指南）" in html
+    assert "createElement(\"details\")" in html
+    assert "<details open" not in html, "更多分组默认折叠"
