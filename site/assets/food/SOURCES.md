@@ -1,6 +1,6 @@
 # Food Pool 食材图片来源
 
-- 全部 90 张图片（2026-12-17）：用 Codex 内置生图（image_gen）按统一风格生成——纯白背景、自然光、45 度俯视的生鲜实物商品图，逐张人工核对形态后压缩为 720px WebP。文件名为食材 id 或沿用原文件名。
+- 全部 100 张图片（2026-12-17）：用 Codex 内置生图（image_gen）按统一风格生成——纯白背景、自然光、45 度俯视的生鲜实物商品图，逐张人工核对形态后压缩为 720px WebP。文件名为食材 id 或沿用原文件名。
 
 | 本地文件 | 来源 |
 | --- | --- |
@@ -29,7 +29,6 @@
 | enoki.webp | Codex image_gen，2026-12-17 |
 | fish.webp | Codex image_gen，2026-12-17 |
 | grapefruit.webp | Codex image_gen，2026-12-17 |
-| greek-yogurt.webp | Codex image_gen，2026-12-17 |
 | kelp.webp | Codex image_gen，2026-12-17 |
 | king-oyster.webp | Codex image_gen，2026-12-17 |
 | lean-beef.webp | Codex image_gen，2026-12-17 |
@@ -41,26 +40,40 @@
 | millet-rice.webp | Codex image_gen，2026-12-17 |
 | mushroom.webp | Codex image_gen，2026-12-17 |
 | napa.webp | Codex image_gen，2026-12-17 |
+| nhc-099bac68.webp | Codex image_gen，2026-12-17 |
+| nhc-18863f12.webp | Codex image_gen，2026-12-17 |
+| nhc-1e504e60.webp | Codex image_gen，2026-12-17 |
 | nhc-213a6e15.webp | Codex image_gen，2026-12-17 |
 | nhc-25c1afe5.webp | Codex image_gen，2026-12-17 |
 | nhc-28c31c36.webp | Codex image_gen，2026-12-17 |
+| nhc-2e9d136d.webp | Codex image_gen，2026-12-17 |
 | nhc-475904ce.webp | Codex image_gen，2026-12-17 |
-| nhc-49049aed.webp | Codex image_gen，2026-12-17 |
 | nhc-4b3efd1d.webp | Codex image_gen，2026-12-17 |
-| nhc-5ad00bff.webp | Codex image_gen，2026-12-17 |
-| nhc-5dc3621b.webp | Codex image_gen，2026-12-17 |
-| nhc-66311348.webp | Codex image_gen，2026-12-17 |
-| nhc-8deca1da.webp | Codex image_gen，2026-12-17 |
+| nhc-556f7cad.webp | Codex image_gen，2026-12-17 |
+| nhc-560b6f7c.webp | Codex image_gen，2026-12-17 |
+| nhc-62e7c4c0.webp | Codex image_gen，2026-12-17 |
+| nhc-698dc448.webp | Codex image_gen，2026-12-17 |
+| nhc-6c40340c.webp | Codex image_gen，2026-12-17 |
+| nhc-858036f8.webp | Codex image_gen，2026-12-17 |
+| nhc-8ff08bfc.webp | Codex image_gen，2026-12-17 |
 | nhc-927ded01.webp | Codex image_gen，2026-12-17 |
-| nhc-b94daf23.webp | Codex image_gen，2026-12-17 |
+| nhc-9911a4df.webp | Codex image_gen，2026-12-17 |
+| nhc-9caa9c2e.webp | Codex image_gen，2026-12-17 |
+| nhc-af4d1c1c.webp | Codex image_gen，2026-12-17 |
 | nhc-c8175f70.webp | Codex image_gen，2026-12-17 |
-| nhc-d48cf97f.webp | Codex image_gen，2026-12-17 |
-| nhc-dfa72ab0.webp | Codex image_gen，2026-12-17 |
+| nhc-ceb5c8e5.webp | Codex image_gen，2026-12-17 |
+| nhc-df5f3bfe.webp | Codex image_gen，2026-12-17 |
+| nhc-df670c4b.webp | Codex image_gen，2026-12-17 |
 | nhc-e788047c.webp | Codex image_gen，2026-12-17 |
+| nhc-e835045b.webp | Codex image_gen，2026-12-17 |
 | nhc-e89e3274.webp | Codex image_gen，2026-12-17 |
+| nhc-ea3c7df0.webp | Codex image_gen，2026-12-17 |
+| nhc-eaace786.webp | Codex image_gen，2026-12-17 |
 | nhc-ebbcf82f.webp | Codex image_gen，2026-12-17 |
-| nhc-f6db3abe.webp | Codex image_gen，2026-12-17 |
+| nhc-f12aed19.webp | Codex image_gen，2026-12-17 |
+| nhc-f6e5d963.webp | Codex image_gen，2026-12-17 |
 | nhc-f8093984.webp | Codex image_gen，2026-12-17 |
+| nhc-fda8cdd7.webp | Codex image_gen，2026-12-17 |
 | nori.webp | Codex image_gen，2026-12-17 |
 | oats.webp | Codex image_gen，2026-12-17 |
 | oyster-mushroom.webp | Codex image_gen，2026-12-17 |
@@ -71,7 +84,6 @@
 | purple-sweet-potato.webp | Codex image_gen，2026-12-17 |
 | quinoa.webp | Codex image_gen，2026-12-17 |
 | radish.webp | Codex image_gen，2026-12-17 |
-| salmon.webp | Codex image_gen，2026-12-17 |
 | shellfish.webp | Codex image_gen，2026-12-17 |
 | shiitake.webp | Codex image_gen，2026-12-17 |
 | shimeji.webp | Codex image_gen，2026-12-17 |
@@ -85,10 +97,8 @@
 | tofu-skin.webp | Codex image_gen，2026-12-17 |
 | tofu.webp | Codex image_gen，2026-12-17 |
 | tomato.webp | Codex image_gen，2026-12-17 |
-| tuna.webp | Codex image_gen，2026-12-17 |
 | walnut.webp | Codex image_gen，2026-12-17 |
 | water-spinach.webp | Codex image_gen，2026-12-17 |
-| whey.webp | Codex image_gen，2026-12-17 |
 | winter-melon.webp | Codex image_gen，2026-12-17 |
 | wood-ear.webp | Codex image_gen，2026-12-17 |
 | yam.webp | Codex image_gen，2026-12-17 |
