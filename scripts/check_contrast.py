@@ -128,9 +128,6 @@ def main() -> int:
         ("原文链接 .nhc-source a", over(prop(".nhc-source a", "color"), panel_bg), panel_bg, 4.5),
         ("快捷配餐说明 .quick-random-note", over(prop(".quick-random-note", "color"), hero_warm), hero_warm, 4.5),
         ("餐盘份量 .plate-portion", over(prop(".plate-portion", "color"), white), white, 4.5),
-        ("调味标签 .seasoning-chips span", over(prop(".seasoning-chips span", "color"),
-                                              over(prop(".seasoning-chips span", "background"), white)),
-         over(prop(".seasoning-chips span", "background"), white), 4.5),
         ("步骤状态 .step-state", over(prop(".step-state", "color"), over(prop(".step-state", "background"), white)),
          over(prop(".step-state", "background"), white), 4.5),
     ]

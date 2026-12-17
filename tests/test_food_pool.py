@@ -14,17 +14,29 @@ NHC_DATA_FILE = FOOD_POOL_PAGE.parent / "nhc-data.js"
 NHC_BUILD_SCRIPT = ROOT / "scripts" / "build_food_pool_nhc.py"
 NHC_SOURCE_DIR = ROOT / "data" / "nhc-2024"
 
+# 原手挑食材中保留的 66 种（2026-12-17 删去 7 种、三色藜麦并入藜麦）
 ORIGINAL_FOOD_IDS = [
-    "sweet-potato", "purple-sweet-potato", "quinoa", "tricolor-quinoa", "oats", "brown-rice", "millet-rice",
-    "mixed-grain-bun", "soba", "corn", "potato", "taro", "lotus-root", "yam", "pumpkin", "black-rice",
-    "whole-wheat-pasta", "beans", "shrimp", "fish", "chicken", "chicken-leg", "egg", "tofu", "dried-tofu",
-    "tofu-skin", "edamame", "lean-pork", "lean-beef", "skinless-duck", "lean-lamb", "crayfish", "shellfish",
+    "sweet-potato", "purple-sweet-potato", "quinoa", "oats", "brown-rice", "millet-rice",
+    "soba", "corn", "potato", "taro", "lotus-root", "yam", "pumpkin", "black-rice",
+    "shrimp", "fish", "chicken", "chicken-leg", "egg", "tofu", "dried-tofu",
+    "tofu-skin", "edamame", "lean-pork", "lean-beef", "skinless-duck", "lean-lamb", "shellfish",
     "spinach", "lettuce", "water-spinach", "chrysanthemum", "youmaicai", "bok-choy", "chinese-broccoli",
     "broccoli", "cauliflower", "cabbage", "purple-cabbage", "napa", "shiitake", "mushroom", "wood-ear",
     "oyster-mushroom", "enoki", "king-oyster", "shimeji", "cucumber", "tomato", "celery", "winter-melon",
     "zucchini", "radish", "carrot", "bitter-melon", "loofah", "celtuce", "eggplant", "pepper", "kelp",
-    "wakame", "nori", "apple", "cherry", "strawberry", "blueberry", "grapefruit", "walnut", "almond",
+    "nori", "apple", "cherry", "strawberry", "grapefruit", "walnut",
 ]
+REMOVED_FOOD_IDS = {
+    "mixed-grain-bun": "杂粮馒头", "whole-wheat-pasta": "全麦意面", "beans": "豆类主食", "crayfish": "小龙虾",
+    "wakame": "裙带菜", "blueberry": "蓝莓", "almond": "杏仁", "tricolor-quinoa": "三色藜麦",
+}
+# 在 84 套卫健委食谱中出现 ≥5 套的食材（荞麦面粉并入原有荞麦面，不单列）
+NHC_POOL_NAMES = {
+    "全麦面粉", "大米", "玉米面粉", "米粉", "绿豆", "芡实", "薏苡仁", "赤小豆", "面粉", "黄豆",
+    "牛奶", "猪排骨", "腐竹", "虾仁", "虾皮", "豆浆", "酸奶", "鲫鱼", "冬笋", "四季豆",
+    "尖椒", "油菜", "洋葱", "白菜", "绿豆芽", "荷兰豆", "豆角", "韭菜", "香菜", "黄豆芽",
+    "大枣", "橙子", "猕猴桃", "莲子",
+}
 
 # 药食同源材料：一律不进食材池和食谱显示（项目约定排除的 32 种）
 BANNED_MEDICINAL_FOODS = [
@@ -92,13 +104,12 @@ def test_food_pool_page_is_published_from_site_only() -> None:
 def test_food_pool_uses_chinese_home_kitchen_food_pool() -> None:
     html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
 
-    retained_foods = ["藜麦", "三色藜麦", "全麦意面", "西葫芦"]
+    retained_foods = ["藜麦", "西葫芦"]
     for food in retained_foods:
         assert food in html, f"用户指定保留的食材不应移除：{food}"
 
     common_foods = [
         "小米 / 二米饭",
-        "杂粮馒头",
         "去皮鸡腿",
         "豆皮 / 千张",
         "花甲 / 蛤蜊",
@@ -162,8 +173,8 @@ def test_food_pool_source_note_mentions_snacks_fruit_nuts_and_optional_fasting()
 
     lifestyle_fragments = [
         "水果放加餐，不默认随正餐",
-        "低 GI 水果包括苹果、樱桃、草莓、蓝莓、柚子",
-        "核桃仁、杏仁按 1 小把 / 周或 10-15g 控量",
+        "低 GI 水果包括苹果、樱桃、草莓、柚子",
+        "核桃仁按 1 小把 / 周或 10-15g 控量",
         "12 小时夜间轻断食是可选习惯，不是强制医学建议",
     ]
     for fragment in lifestyle_fragments:
@@ -180,7 +191,7 @@ def test_food_pool_aligns_with_hospital_exchange_table_notes() -> None:
         "主食优先玉米、燕麦、红薯、山药、南瓜、土豆",
         "少选白面条、白馒头和包子",
         "按 1 拳 / 天",
-        "核桃仁、杏仁按 1 小把 / 周",
+        "核桃仁按 1 小把 / 周",
         "明虾 / 河虾",
         "鱼类（鲈鱼 / 草鱼）",
         "南 / 北豆腐",
@@ -196,7 +207,6 @@ def test_food_pool_expands_meat_variety_without_turkey() -> None:
     added_proteins = [
         "去皮鸭肉",
         "羊里脊 / 羊腿瘦肉",
-        "小龙虾",
     ]
     for food in added_proteins:
         assert food in html, f"想肉区应补充用户认可的变化项：{food}"
@@ -204,8 +214,6 @@ def test_food_pool_expands_meat_variety_without_turkey() -> None:
     guidance_fragments = [
         "鸭肉只选去皮瘦肉",
         "白萝卜清炖后撇油",
-        "小龙虾算蛋白",
-        "避开麻辣重油和浓汤汁",
     ]
     for fragment in guidance_fragments:
         assert fragment in html, f"新增肉类变化项应带有频率和少油提醒：{fragment}"
@@ -218,9 +226,7 @@ def test_food_pool_corrects_requested_food_images_and_edamame_label() -> None:
     html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
 
     expected_image_keys = [
-        "tricolor-quinoa",
         "millet-rice",
-        "mixed-grain-bun",
         "taro",
         "lotus-root",
         "chicken-leg",
@@ -265,7 +271,6 @@ def test_food_pool_uses_better_requested_ingredient_images() -> None:
         "assets/food/potato.",
         "assets/food/taro.",
         "assets/food/lotus-root.",
-        "assets/food/beans.",
         "assets/food/shrimp.",
         "assets/food/tofu-skin.",
         "assets/food/chicken.",
@@ -328,19 +333,15 @@ def test_food_pool_adds_optional_fruit_and_nut_interactions() -> None:
         '苹果',
         '樱桃',
         '草莓',
-        '蓝莓',
         '柚子',
         '核桃仁',
-        '杏仁',
         'assets/food/apple.webp',
         'assets/food/cherry.webp',
         'assets/food/strawberry.webp',
-        'assets/food/blueberry.webp',
         'assets/food/grapefruit.webp',
         'assets/food/walnut.webp',
-        'assets/food/almond.webp',
         '水果合计按 1 拳 / 天',
-        '核桃仁、杏仁按 1 小把 / 周或 10-15g 控量',
+        '核桃仁按 1 小把 / 周或 10-15g 控量',
     ]
     for fragment in interaction_fragments:
         assert fragment in html, f"Food Pool 应把水果/坚果做成可选加餐交互项：{fragment}"
@@ -714,33 +715,61 @@ const recipeHtml = NHC_DATA.recipes.map((r) => nhcRecipeHtml(r)).join("\\n");
         assert word not in data_text, f"药食同源材料不应出现在生成数据里：{word}"
 
 
-def test_nhc_foods_are_merged_with_source_label_and_original_74_remain() -> None:
+def test_nhc_foods_are_merged_with_source_label_and_original_foods_remain() -> None:
     result = run_food_pool_probe(
         """
 const groups = {
   carbs: FOODS.carbs, proteins: FOODS.proteins, fibers: FOODS.fibers, snacks: FOODS.snacks
 };
 ({
-  originalIds: ORIGINAL_IDS_PLACEHOLDER,
   presentIds: allFoods.map((f) => f.id),
   newFoods: allFoods.filter((f) => f.id.startsWith("nhc-")).map((f) => ({ id: f.id, name: f.name, source: f.source, seasonal: f.seasonal })),
   names: allFoods.map((f) => f.name),
-  seasonings: (FOODS.seasonings || []).map((f) => ({ name: f.name, source: f.source })),
+  hasSeasonings: "seasonings" in FOODS,
   groupSizes: Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]))
 });
-""".replace("ORIGINAL_IDS_PLACEHOLDER", json.dumps(ORIGINAL_FOOD_IDS))
+"""
     )
-    assert len(ORIGINAL_FOOD_IDS) == 74
-    assert set(ORIGINAL_FOOD_IDS) <= set(result["presentIds"]), "原有 74 种食材必须仍在"
-    assert len(result["newFoods"]) >= 150, "卫健委食谱的其余食材应全部收进食材池"
+    assert len(ORIGINAL_FOOD_IDS) == 66
+    assert set(ORIGINAL_FOOD_IDS) <= set(result["presentIds"]), "保留的原有 66 种食材必须仍在"
+    original = [i for i in result["presentIds"] if not i.startswith("nhc-")]
+    assert sorted(original) == sorted(ORIGINAL_FOOD_IDS), "原有食材只保留这 66 种"
+    assert {f["name"] for f in result["newFoods"]} == NHC_POOL_NAMES, "卫健委食材按 84 套食谱出现 ≥5 套入选"
+    assert len(result["newFoods"]) == 34
     assert len(set(result["names"])) == len(result["names"]), "同名食材应合并，不能重复出现"
     for food in result["newFoods"]:
         assert food["source"] == "卫健委指南 2024", f"新食材应标注来源：{food['name']}"
-    assert result["seasonings"] and all(f["source"] == "卫健委指南 2024" for f in result["seasonings"])
-    names = {f["name"] for f in result["seasonings"]}
-    assert {"植物油", "盐"} <= names
+    assert result["hasSeasonings"] is False, "调味与油不再进食材池"
     for key in ("carbs", "proteins", "fibers", "snacks"):
         assert result["groupSizes"][key] > 0
+
+
+def test_nhc_data_has_no_tiers_or_seasonings() -> None:
+    data = NHC_DATA_FILE.read_text(encoding="utf-8")
+    assert '"tier"' not in data, "食材池不再分层"
+    assert '"seasonings"' not in data, "调味与油不再输出到食材池"
+    assert '"eastCount"' not in data
+    assert "荞麦面粉" not in re.search(r'"foods": \{[\s\S]*', data).group(0), "荞麦面粉并入荞麦面"
+
+
+def test_build_script_counts_recipe_sets_across_all_regions() -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("build_nhc", NHC_BUILD_SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.EXISTING_ALIASES.get("荞麦面粉") == "soba"
+    dish = lambda name, *raws: {"name": name, "items": [{"raw": r} for r in raws]}
+    recipes = [
+        {"region": "东北", "meals": [{"dishes": [dish("炒青菜", "油菜"), dish("油菜汤", "油菜")]}]},
+        {"region": "华南", "meals": [{"dishes": [dish("苹果", ""), dish("牛奶", "")]}]},
+        {"region": "华南", "meals": [{"dishes": [dish("纯牛奶", "")]}]},
+    ]
+    counts = module.recipe_counts(recipes)
+    assert counts["油菜"] == 1, "同一套食谱里出现多次只记 1 次"
+    assert counts["苹果"] == 1, "条目无食材名时用菜名计数"
+    assert counts["牛奶"] == 2, "菜名也按 canonical 合并写法"
+    assert module.POOL_MIN_RECIPES == 5
 
 
 def test_nhc_new_foods_do_not_carry_disease_related_text() -> None:
@@ -768,53 +797,42 @@ def test_build_food_pool_nhc_script_is_deterministic() -> None:
         assert first.read_bytes() == NHC_DATA_FILE.read_bytes(), "nhc-data.js 应与生成脚本输出一致"
 
 
-def test_food_pool_two_tiers_common_pool_and_more_group() -> None:
+def test_food_pool_single_pool_with_search() -> None:
     result = run_food_pool_probe(
         """
 ({
-  foods: allFoods.map((f) => ({ id: f.id, name: f.name, tier: foodTier(f), eastCount: f.eastCount || 0 })),
+  ids: allFoods.map((f) => f.id),
   steady: steadyMeals().map((m) => [m[0], m[1], ...m[2]]),
-  modelAll: Object.fromEntries(["carbs", "proteins", "fibers", "snacks"].map((g) => {
-    const model = foodGridModel(g, "");
-    return [g, { common: model.common.length, more: model.more.length, openMore: model.openMore }];
-  })),
-  search: foodGridModel("fibers", "马兰头"),
-  searchNone: foodGridModel("fibers", "不存在的食材xyz")
+  all: Object.fromEntries(["carbs", "proteins", "fibers", "snacks"].map((g) => [g, filteredFoods(g, "").length])),
+  sizes: Object.fromEntries(["carbs", "proteins", "fibers", "snacks"].map((g) => [g, FOODS[g].length])),
+  search: filteredFoods("proteins", "虾仁").map((f) => f.name),
+  searchNone: filteredFoods("fibers", "不存在的食材xyz")
 });
 """
     )
-    foods = result["foods"]
-    common = [f for f in foods if f["tier"] == "common"]
-    more = [f for f in foods if f["tier"] == "more"]
-    assert {f["tier"] for f in foods} == {"common", "more"}
-    common_ids = {f["id"] for f in common}
-    assert set(ORIGINAL_FOOD_IDS) <= common_ids, "常用池必须包含原有 74 种"
-    assert 85 <= len(common) <= 140, f"常用池数量应在合理范围：{len(common)}"
-    assert more, "其余食材应进更多分组"
-
-    east_common = [f for f in foods if f["id"].startswith("nhc-") and f["eastCount"] >= 2]
-    assert east_common, "华东食谱出现 ≥2 次的卫健委食材应存在"
-    for f in foods:
-        if f["id"].startswith("nhc-"):
-            assert (f["tier"] == "common") == (f["eastCount"] >= 2), f"常用池判定应为华东出现 ≥2 次：{f['name']}"
-
+    assert result["all"] == result["sizes"], "不搜索时显示整组食材"
     steady_ids = {i for meal in result["steady"] for i in meal}
-    assert steady_ids <= common_ids, "随机搭配只能从常用池抽取"
-
-    for group, info in result["modelAll"].items():
-        assert info["openMore"] is False, f"更多分组默认折叠：{group}"
-    search = result["search"]
-    assert any(f["name"] == "马兰头" for f in search["common"] + search["more"]), "搜索应能匹配马兰头"
-    assert search["openMore"] == bool(search["more"]), "搜索命中更多分组时自动展开"
-    assert result["searchNone"]["common"] == [] and result["searchNone"]["more"] == []
+    assert steady_ids and steady_ids <= set(result["ids"]), "随机搭配只能用池内食材"
+    assert "虾仁" in result["search"]
+    assert result["searchNone"] == []
 
 
-def test_food_pool_search_box_and_collapsed_more_group_markup() -> None:
+def test_food_pool_has_no_tier_or_seasoning_ui() -> None:
     html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
     assert 'type="search"' in html and 'data-role="food-search"' in html, "页面顶部应有搜索框"
-    assert "更多（卫健委指南）" in html
-    assert "createElement(\"details\")" in html
-    assert "<details open" not in html, "更多分组默认折叠"
+    for fragment in ["seasoning-list", "seasoning-grid", "renderSeasonings", "调味与油", "foodTier",
+                     "more-foods", "更多（卫健委指南）", 'createElement("details")', "openMore", "tier"]:
+        assert fragment not in html, f"单一食材池不应再保留分层或调味区块：{fragment}"
+
+
+def test_removed_original_foods_are_fully_cleaned() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    sources = (SITE_ROOT / "assets" / "food" / "SOURCES.md").read_text(encoding="utf-8")
+    for food_id, name in REMOVED_FOOD_IDS.items():
+        assert f'"{food_id}"' not in html and f" {food_id}:" not in html, f"页面不应再引用：{food_id}"
+        assert name not in html, f"页面不应再出现：{name}"
+        assert not (SITE_ROOT / "assets" / "food" / f"{food_id}.webp").exists(), f"图片应删除：{food_id}"
+        assert f"{food_id}.webp" not in sources
 
 
 # ---- 界面美化（2026-12-17 AGY 建议落地）的静态断言 ----

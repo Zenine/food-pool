@@ -1,15 +1,12 @@
 # Food Pool 食材图片来源
 
-- 全部 98 张图片（2026-12-17）：用 Codex 内置生图（image_gen）按统一风格生成——纯白背景、自然光、45 度俯视的生鲜实物商品图，逐张人工核对形态后压缩为 720px WebP。文件名为食材 id 或沿用原文件名。
+- 全部 90 张图片（2026-12-17）：用 Codex 内置生图（image_gen）按统一风格生成——纯白背景、自然光、45 度俯视的生鲜实物商品图，逐张人工核对形态后压缩为 720px WebP。文件名为食材 id 或沿用原文件名。
 
 | 本地文件 | 来源 |
 | --- | --- |
-| almond.webp | Codex image_gen，2026-12-17 |
 | apple.webp | Codex image_gen，2026-12-17 |
-| beans.webp | Codex image_gen，2026-12-17 |
 | bitter-melon.webp | Codex image_gen，2026-12-17 |
 | black-rice.webp | Codex image_gen，2026-12-17 |
-| blueberry.webp | Codex image_gen，2026-12-17 |
 | bok-choy.webp | Codex image_gen，2026-12-17 |
 | broccoli.webp | Codex image_gen，2026-12-17 |
 | brown-rice.webp | Codex image_gen，2026-12-17 |
@@ -24,7 +21,6 @@
 | chinese-broccoli.webp | Codex image_gen，2026-12-17 |
 | chrysanthemum.webp | Codex image_gen，2026-12-17 |
 | corn.webp | Codex image_gen，2026-12-17 |
-| crayfish.webp | Codex image_gen，2026-12-17 |
 | cucumber.webp | Codex image_gen，2026-12-17 |
 | dried-tofu.webp | Codex image_gen，2026-12-17 |
 | edamame.webp | Codex image_gen，2026-12-17 |
@@ -43,7 +39,6 @@
 | loofah.webp | Codex image_gen，2026-12-17 |
 | lotus-root.webp | Codex image_gen，2026-12-17 |
 | millet-rice.webp | Codex image_gen，2026-12-17 |
-| mixed-grain-bun.webp | Codex image_gen，2026-12-17 |
 | mushroom.webp | Codex image_gen，2026-12-17 |
 | napa.webp | Codex image_gen，2026-12-17 |
 | nhc-213a6e15.webp | Codex image_gen，2026-12-17 |
@@ -90,13 +85,10 @@
 | tofu-skin.webp | Codex image_gen，2026-12-17 |
 | tofu.webp | Codex image_gen，2026-12-17 |
 | tomato.webp | Codex image_gen，2026-12-17 |
-| tricolor-quinoa.webp | Codex image_gen，2026-12-17 |
 | tuna.webp | Codex image_gen，2026-12-17 |
-| wakame.webp | Codex image_gen，2026-12-17 |
 | walnut.webp | Codex image_gen，2026-12-17 |
 | water-spinach.webp | Codex image_gen，2026-12-17 |
 | whey.webp | Codex image_gen，2026-12-17 |
-| whole-wheat-pasta.webp | Codex image_gen，2026-12-17 |
 | winter-melon.webp | Codex image_gen，2026-12-17 |
 | wood-ear.webp | Codex image_gen，2026-12-17 |
 | yam.webp | Codex image_gen，2026-12-17 |

@@ -31,9 +31,8 @@ REGIONS = [
     ("东北", "表 3.1"), ("西北", "表 3.2"), ("华北", "表 3.3"), ("华东", "表 3.4"),
     ("华中", "表 3.5"), ("西南", "表 3.6"), ("华南", "表 3.7"),
 ]
-# 常用池：华东食谱中出现次数 >= COMMON_MIN_COUNT 的食材（原有 74 种页面里恒为常用池）
-COMMON_REGION = "华东"
-COMMON_MIN_COUNT = 2
+# 食材池入选：在全部 84 套食谱中出现的套数 >= POOL_MIN_RECIPES（同一套里出现多次只记 1 次）
+POOL_MIN_RECIPES = 5
 SEASONS = {"春": "spring", "夏": "summer", "秋": "autumn", "冬": "winter"}
 SEASON_ORDER = ["spring", "summer", "autumn", "winter"]
 MEALS = ["早餐", "加餐", "中餐", "晚餐"]
@@ -53,13 +52,13 @@ NAME_OVERRIDES = {
 NAME_FALSE_POSITIVE = ["桂花鱼"]
 NAME_SHORT_FORMS = {"火麻仁": ["麻仁"], "甜杏仁": ["杏仁"]}  # 菜名里的简称  # 菜名里含禁用词但并非该材料
 
-# 与页面现有 74 种食材同义的写法 -> 现有 id（不新增条目）
+# 与页面原有食材同义的写法 -> 现有 id（不新增条目）
 EXISTING_ALIASES = {
     "糙米": "brown-rice", "黑米": "black-rice", "紫米": "black-rice", "小米": "millet-rice",
     "燕麦": "oats", "燕麦米": "oats", "燕麦片": "oats", "玉米": "corn", "土豆": "potato",
     "芋头": "taro", "豆腐干": "dried-tofu", "荔浦芋头": "taro", "莲藕": "lotus-root", "藕片": "lotus-root",
     "山药": "yam", "南瓜": "pumpkin", "老南瓜": "pumpkin", "红薯": "sweet-potato",
-    "紫薯": "purple-sweet-potato", "藜麦": "quinoa", "荞麦面": "soba", "荞麦面条": "soba",
+    "紫薯": "purple-sweet-potato", "藜麦": "quinoa", "荞麦面": "soba", "荞麦面条": "soba", "荞麦面粉": "soba",
     "明虾": "shrimp", "河虾": "shrimp", "鲈鱼": "fish", "淡水鲈鱼": "fish", "草鱼": "fish",
     "鲩鱼": "fish", "鸡肉": "chicken", "鸡胸肉": "chicken", "鸡腿肉": "chicken-leg",
     "鸡蛋": "egg", "豆腐": "tofu", "南豆腐": "tofu", "北豆腐": "tofu", "嫩豆腐": "tofu",
@@ -115,9 +114,7 @@ CATEGORY_GROUP = {
     "菌藻": ("fibers", "菌藻"),
     "水果": ("snacks", "水果"),
     "坚果": ("snacks", "坚果"),
-    "调味与油": ("seasonings", "调味与油"),
 }
-EXTRA_SEASONINGS = {"植物油", "盐"}
 # byc.json 没有归类的写法
 EXTRA_CATEGORY = {
     "小米面": "主食/谷薯杂豆", "荞麦面粉": "主食/谷薯杂豆", "尖椒": "蔬菜", "紫苏叶": "蔬菜",
@@ -379,18 +376,29 @@ def existing_foods():
     return dict(re.findall(r'\{ id: "([^"]+)", name: "([^"]+)"', block))
 
 
+def recipe_counts(recipes):
+    """每种食材出现在几套食谱里。菜品条目都识别不出食材名时（如“苹果 200g”），用菜名计数。"""
+    counts = {}
+    for rec in recipes:
+        names = set()
+        for meal in rec["meals"]:
+            for dish in meal["dishes"]:
+                found = {canonical(it["raw"]) for it in dish["items"] if canonical(it["raw"])}
+                names |= found or {canonical(dish["name"])}
+        for name in names:
+            counts[name] = counts.get(name, 0) + 1
+    return counts
+
+
 def build_pool(recipes, src: Path):
     byc = json.loads((src / "byc.json").read_text(encoding="utf-8"))
     existing = existing_foods()
     cat_of = {}
-    for cat, names in byc.items():
-        if cat not in CATEGORY_GROUP:
-            continue
+    for cat, names in byc.items():  # 调味与油等类别也登记，便于识别；入池时再按 CATEGORY_GROUP 过滤
         for n in names:
             cat_of.setdefault(MERGE_NAMES.get(n, n), cat)
     # 出现过的食材及其季节（只统计过滤后保留的食材）
     seasons = {}
-    east_count = {}
     for rec in recipes:
         for meal in rec["meals"]:
             for dish in meal["dishes"]:
@@ -398,14 +406,10 @@ def build_pool(recipes, src: Path):
                     if not canonical(it["raw"]):
                         continue
                     seasons.setdefault(canonical(it["raw"]), set()).add(rec["season"])
-                    if rec["region"] == COMMON_REGION:
-                        east_count[canonical(it["raw"])] = east_count.get(canonical(it["raw"]), 0) + 1
+    counts = recipe_counts(recipes)
     for name, cat in EXTRA_CATEGORY.items():
         cat_of.setdefault(name, cat)
-    for ing in EXTRA_SEASONINGS:
-        cat_of[ing] = "调味与油"
-        seasons.setdefault(ing, set()).update(SEASON_ORDER)
-    pool = {"carbs": [], "proteins": [], "fibers": [], "snacks": [], "seasonings": []}
+    pool = {"carbs": [], "proteins": [], "fibers": [], "snacks": []}
     unknown, merged_existing = set(), {}
     banned_set = set(BANNED)
     for name in sorted(cat_of):
@@ -417,6 +421,8 @@ def build_pool(recipes, src: Path):
         if name in existing.values():
             merged_existing[name] = name
             continue
+        if cat_of[name] not in CATEGORY_GROUP or counts.get(name, 0) < POOL_MIN_RECIPES:
+            continue
         group, label = CATEGORY_GROUP[cat_of[name]]
         # 出现季节：食谱里没出现（被过滤的菜里才有）的按四季
         ss = [s for s in SEASON_ORDER if s in seasons.get(name, set())] or list(SEASON_ORDER)
@@ -424,8 +430,6 @@ def build_pool(recipes, src: Path):
         pool[group].append({
             "id": fid, "name": name, "priority": label, "imageKey": name, "alt": name,
             "seasonal": ss, "note": "卫健委食谱示例常用食材。", "source": SOURCE_LABEL,
-            "eastCount": east_count.get(name, 0),
-            "tier": "common" if east_count.get(name, 0) >= COMMON_MIN_COUNT else "more",
         })
     for names in seasons:
         if names not in cat_of and names not in EXISTING_ALIASES and names not in existing.values():
@@ -474,8 +478,7 @@ def main(argv=None) -> int:
     if args.stats:
         print("食谱", len(data["recipes"]))
         print({k: len(v) for k, v in data["foods"].items()})
-        new = [f for g in data["foods"].values() for f in g if f.get("tier")]
-        print("新增常用", sum(f["tier"] == "common" for f in new), "更多", sum(f["tier"] == "more" for f in new))
+        print("新增", sum(len(g) for g in data["foods"].values()))
         print("去掉药食同源条目", len(removed_log))
         for r in removed_log:
             print(r)

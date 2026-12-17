@@ -527,29 +527,6 @@
       display: none;
     }
 
-    .more-foods {
-      grid-column: 1 / -1;
-      margin-top: 12px;
-      border-top: 1px dashed var(--line);
-      padding-top: 10px;
-    }
-
-    .more-foods > summary {
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      min-height: 44px;
-      padding: 10px 14px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #f2f6ee;
-      color: var(--green-strong);
-      font-weight: 600;
-    }
-
-    .more-foods > .food-grid {
-      margin-top: 8px;
-    }
 
     .food-card {
       position: relative;
@@ -603,14 +580,6 @@
       border-bottom: 1px solid #ecf0e8;
     }
 
-    .more-foods .food-card {
-      grid-template-rows: 72px 1fr;
-      min-height: 120px;
-    }
-
-    .more-foods .food-card img {
-      height: 72px;
-    }
 
     .food-card-body {
       padding: 8px 9px 10px;
@@ -1183,13 +1152,6 @@
         height: 92px;
       }
 
-      .more-foods .food-card {
-        grid-template-rows: 60px 1fr;
-      }
-
-      .more-foods .food-card img {
-        height: 60px;
-      }
 
       .recipe-card {
         grid-template-columns: 1fr;
@@ -1414,37 +1376,6 @@
       text-decoration-color: rgba(32, 75, 57, 0.45);
     }
 
-    .seasoning-list {
-      display: grid;
-      gap: 8px;
-      border: 1px dashed #d4dcd0;
-      border-radius: var(--radius-md);
-      background: #fafbf8;
-      padding: 10px 12px;
-    }
-
-    .seasoning-list h3 {
-      margin: 0;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .seasoning-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .seasoning-chips span {
-      border: 0;
-      border-radius: 6px;
-      background: #eef2ea;
-      color: #4d5950;
-      padding: 3px 8px;
-      font-size: 12px;
-      line-height: 1.4;
-    }
 
     @media (min-width: 720px) {
       .nhc-filters {
@@ -1611,7 +1542,7 @@
 
       <div class="main-column">
         <div class="food-search">
-          <input type="search" data-role="food-search" placeholder="搜索食材，如 马兰头、虾仁" aria-label="按名称搜索食材（含更多卫健委指南食材）" autocomplete="off" enterkeyhint="search">
+          <input type="search" data-role="food-search" placeholder="搜索食材，如 虾仁、油菜" aria-label="按名称搜索食材" autocomplete="off" enterkeyhint="search">
           <p class="food-search-hint" data-role="food-search-hint"></p>
         </div>
         <section class="workspace" aria-label="四步食材与做法选择">
@@ -1689,10 +1620,6 @@
           </div>
         </article>
 
-        <section class="seasoning-list" aria-label="调味与油（仅展示）">
-          <h3>调味与油（仅展示，不参与组合）</h3>
-          <div class="seasoning-chips" data-role="seasoning-grid"></div>
-        </section>
         </section>
 
         <section class="recipe-catalog" aria-labelledby="final-recipes-title">
@@ -1731,7 +1658,7 @@
         <ul class="analysis-list" data-role="analysis"></ul>
       </aside>
 
-      <p class="source-note">食物交换份对照：蛋白优先鸡肉、瘦牛肉片、鱼类、明虾 / 河虾、鸡蛋、南 / 北豆腐；纯牛奶放早餐或加餐，不默认进午晚餐组合。主食优先玉米、燕麦、红薯、山药、南瓜、土豆，少选白面条、白馒头和包子。水果放加餐，不默认随正餐；低 GI 水果包括苹果、樱桃、草莓、蓝莓、柚子，按 1 拳 / 天；核桃仁、杏仁按 1 小把 / 周或 10-15g 控量。12 小时夜间轻断食是可选习惯，不是强制医学建议。</p>
+      <p class="source-note">食物交换份对照：蛋白优先鸡肉、瘦牛肉片、鱼类、明虾 / 河虾、鸡蛋、南 / 北豆腐；纯牛奶放早餐或加餐，不默认进午晚餐组合。主食优先玉米、燕麦、红薯、山药、南瓜、土豆，少选白面条、白馒头和包子。水果放加餐，不默认随正餐；低 GI 水果包括苹果、樱桃、草莓、柚子，按 1 拳 / 天；核桃仁按 1 小把 / 周或 10-15g 控量。12 小时夜间轻断食是可选习惯，不是强制医学建议。</p>
       <p class="source-note">食谱与食材来自国家卫生健康委员会《成人肥胖食养指南（2024年版）》。项目开源在 <a href="https://github.com/Zenine/food-pool" rel="noopener noreferrer">GitHub / Zenine/food-pool</a>。本文只做日常执行参考，不能替代营养师建议。</p>
     </div>
   </main>
@@ -1761,11 +1688,9 @@
       "sweet-potato": "assets/food/sweet-potato.webp",
       "purple-sweet-potato": "assets/food/purple-sweet-potato.webp",
       quinoa: "assets/food/quinoa.webp",
-      "tricolor-quinoa": "assets/food/tricolor-quinoa.webp",
       oats: "assets/food/oats.webp",
       "brown-rice": "assets/food/brown-rice.webp",
       "millet-rice": "assets/food/millet-rice.webp",
-      "mixed-grain-bun": "assets/food/mixed-grain-bun.webp",
       soba: "assets/food/soba.webp",
       corn: "assets/food/corn.webp",
       potato: "assets/food/potato.webp",
@@ -1774,8 +1699,6 @@
       yam: "assets/food/yam.webp",
       pumpkin: "assets/food/pumpkin.webp",
       "black-rice": "assets/food/black-rice.webp",
-      "whole-wheat-pasta": "assets/food/whole-wheat-pasta.webp",
-      beans: "assets/food/beans.webp",
       shrimp: "assets/food/shrimp.webp",
       fish: "assets/food/fish.webp",
       chicken: "assets/food/chicken.webp",
@@ -1789,7 +1712,6 @@
       "lean-beef": "assets/food/lean-beef.webp",
       "skinless-duck": "assets/food/skinless-duck.webp",
       "lean-lamb": "assets/food/lean-lamb.webp",
-      crayfish: "assets/food/crayfish.webp",
       shellfish: "assets/food/shellfish.webp",
       "greek-yogurt": "assets/food/greek-yogurt.webp",
       whey: "assets/food/whey.webp",
@@ -1827,15 +1749,12 @@
       eggplant: "assets/food/eggplant.webp",
       pepper: "assets/food/pepper.webp",
       kelp: "assets/food/kelp.webp",
-      wakame: "assets/food/wakame.webp",
       nori: "assets/food/nori.webp",
       apple: "assets/food/apple.webp",
       cherry: "assets/food/cherry.webp",
       strawberry: "assets/food/strawberry.webp",
-      blueberry: "assets/food/blueberry.webp",
       grapefruit: "assets/food/grapefruit.webp",
       walnut: "assets/food/walnut.webp",
-      almond: "assets/food/almond.webp",
       "nhc-927ded01": "assets/food/nhc-927ded01.webp",
       "nhc-c8175f70": "assets/food/nhc-c8175f70.webp",
       "nhc-e89e3274": "assets/food/nhc-e89e3274.webp",
@@ -1863,11 +1782,9 @@
         { id: "sweet-potato", name: "红薯", priority: "高", imageKey: "Sweet Potatoes", alt: "红薯", seasonal: ["autumn", "winter"], note: "拳头量起步，晚餐减半；适合蒸烤后分装。" },
         { id: "purple-sweet-potato", name: "紫薯", priority: "高", imageKey: "Sweet Potatoes", alt: "紫薯", seasonal: ["autumn", "winter"], note: "拳头量起步，晚餐减半；饱腹感强，适合和清淡蛋白搭配。" },
         { id: "quinoa", name: "藜麦", priority: "高", imageKey: "Quinoa", alt: "藜麦", seasonal: ["spring", "summer", "autumn", "winter"], note: "适合训练日午餐，口感轻。" },
-        { id: "tricolor-quinoa", name: "三色藜麦", priority: "高", imageKey: "Tricolor Quinoa", alt: "三色藜麦", seasonal: ["spring", "summer", "autumn", "winter"], note: "和普通藜麦一样按半碗起步，适合拌饭碗。" },
         { id: "oats", name: "燕麦", priority: "高", imageKey: "Oats", alt: "燕麦", seasonal: ["spring", "summer", "autumn", "winter"], note: "纯燕麦片 / 水煮 / 非速溶甜麦片；按减脂者半碗内起步。" },
         { id: "brown-rice", name: "糙米", priority: "高", imageKey: "Brown Rice", alt: "糙米", seasonal: ["spring", "summer", "autumn", "winter"], note: "减脂者半份，家人可加量。" },
         { id: "millet-rice", name: "小米 / 二米饭", priority: "高", imageKey: "Millet Rice", alt: "小米和二米饭", seasonal: ["spring", "summer", "autumn", "winter"], note: "家常替换项，减脂者半碗起步。" },
-        { id: "mixed-grain-bun", name: "杂粮馒头", priority: "中", imageKey: "Steamed Bun", alt: "杂粮馒头", seasonal: ["spring", "summer", "autumn", "winter"], note: "减脂者半个到一个内，配汤菜更稳。" },
         { id: "soba", name: "荞麦面", priority: "高", imageKey: "Brown Rice Noodle", alt: "荞麦面", seasonal: ["spring", "summer"], note: "荞麦面半份可以，尽量 100% 荞麦，少酱汁，不和米饭叠加；高活动量日再加。" },
         { id: "corn", name: "玉米", priority: "中", imageKey: "Sweetcorn", alt: "玉米", seasonal: ["summer", "autumn"], note: "半根左右，已经算主食，不叠米饭。" },
         { id: "potato", name: "土豆", priority: "中", imageKey: "Potatoes", alt: "土豆", seasonal: ["spring", "autumn", "winter"], note: "蒸煮后放凉更稳，避免油炸。" },
@@ -1875,9 +1792,7 @@
         { id: "lotus-root", name: "莲藕", priority: "中", imageKey: "Lotus Root", alt: "莲藕", seasonal: ["autumn", "winter"], note: "淀粉类蔬菜，清炒或凉拌；按大半拳头，不叠米饭。" },
         { id: "yam", name: "山药", priority: "中", imageKey: "Potatoes", alt: "山药", seasonal: ["autumn", "winter"], note: "适合清蒸或汤菜。" },
         { id: "pumpkin", name: "南瓜", priority: "中", imageKey: "Pumpkin", alt: "南瓜", seasonal: ["autumn", "winter"], note: "适量，升糖略快，不叠米饭。" },
-        { id: "black-rice", name: "黑米 / 紫米", priority: "中", imageKey: "Rice", alt: "黑米和紫米", seasonal: ["spring", "summer", "autumn", "winter"], note: "杂粮饭轮换项，减脂者半份。" },
-        { id: "whole-wheat-pasta", name: "全麦意面", priority: "低频", imageKey: "Whole Wheat", alt: "全麦意面", seasonal: ["spring", "summer", "autumn", "winter"], note: "控制酱料和总量。" },
-        { id: "beans", name: "豆类主食", priority: "低频", imageKey: "Cannellini Beans", alt: "豆类主食", seasonal: ["spring", "summer", "autumn", "winter"], note: "作为变化项，注意总碳水。" }
+        { id: "black-rice", name: "黑米 / 紫米", priority: "中", imageKey: "Rice", alt: "黑米和紫米", seasonal: ["spring", "summer", "autumn", "winter"], note: "杂粮饭轮换项，减脂者半份。" }
       ],
       proteins: [
         { id: "shrimp", name: "明虾 / 河虾", priority: "高", imageKey: "Prawns", alt: "明虾和河虾", seasonal: ["spring", "summer"], note: "白灼、番茄汤、少油煎都稳；食物交换份中属于优先蛋白。" },
@@ -1893,7 +1808,6 @@
         { id: "lean-beef", name: "瘦牛肉片", priority: "中", imageKey: "Beef", alt: "瘦牛肉片", seasonal: ["autumn", "winter"], note: "食物交换份可用蛋白；频率控制在每周 1 次左右，避开肥牛和重油汤底。" },
         { id: "skinless-duck", name: "去皮鸭肉", priority: "中", imageKey: "Duck Breast", alt: "去皮鸭肉", seasonal: ["autumn", "winter"], note: "鸭肉只选去皮瘦肉，清炖或少油煎，避开烤鸭皮和浓油鸭汤。" },
         { id: "lean-lamb", name: "羊里脊 / 羊腿瘦肉", priority: "低频", imageKey: "Lamb", alt: "羊里脊和羊腿瘦肉", seasonal: ["autumn", "winter"], note: "低频变化项，白萝卜清炖后撇油，少油孜然也要控制量。" },
-        { id: "crayfish", name: "小龙虾", priority: "低频", imageKey: "Crayfish", alt: "小龙虾", seasonal: ["spring", "summer"], note: "小龙虾算蛋白；优先水煮、清蒸或少油蒜蓉，避开麻辣重油和浓汤汁。" },
         { id: "shellfish", name: "花甲 / 蛤蜊", priority: "中", imageKey: "Clams", alt: "花甲和蛤蜊", seasonal: ["spring", "summer"], note: "适合冬瓜汤、番茄汤、菌菇汤。" }
       ],
       fibers: [
@@ -1929,17 +1843,14 @@
         { id: "eggplant", name: "茄子少油", priority: "低热量配菜", imageKey: "Egg Plants", alt: "茄子", seasonal: ["summer", "autumn"], note: "容易吸油，优先蒸后拌。" },
         { id: "pepper", name: "青椒 / 彩椒", priority: "低热量配菜", imageKey: "Pepper", alt: "彩椒", seasonal: ["summer", "autumn"], note: "适合牛肉、鸡肉、菌菇。" },
         { id: "kelp", name: "海带", priority: "海藻类", imageKey: "Cabbage", alt: "海带", seasonal: ["spring", "summer", "autumn", "winter"], note: "适合豆腐汤、鸡蛋汤。" },
-        { id: "wakame", name: "裙带菜", priority: "海藻类", imageKey: "Cabbage", alt: "裙带菜", seasonal: ["spring", "summer", "autumn", "winter"], note: "快手汤菜很好用。" },
         { id: "nori", name: "紫菜", priority: "海藻类", imageKey: "Cabbage", alt: "紫菜", seasonal: ["spring", "summer", "autumn", "winter"], note: "适合紫菜蛋花汤。" }
       ],
       snacks: [
         { id: "apple", name: "苹果", priority: "水果 1 拳 / 天", imageKey: "Apple", alt: "苹果", seasonal: ["autumn", "winter"], note: "低 GI 加餐选项；半个到 1 个拳头内，不替代正餐蛋白和蔬菜。" },
         { id: "cherry", name: "樱桃", priority: "水果 1 拳 / 天", imageKey: "Cherries", alt: "樱桃", seasonal: ["spring", "summer"], note: "低 GI 水果；按 1 拳总量，不和其他水果叠加。" },
         { id: "strawberry", name: "草莓", priority: "水果 1 拳 / 天", imageKey: "Strawberries", alt: "草莓", seasonal: ["spring"], note: "低 GI 水果；适合作为下午加餐，不加糖或炼乳。" },
-        { id: "blueberry", name: "蓝莓", priority: "水果 1 拳 / 天", imageKey: "Blueberries", alt: "蓝莓", seasonal: ["summer"], note: "低 GI 水果；小盒分量也要算进每日 1 拳水果。" },
         { id: "grapefruit", name: "柚子", priority: "水果 1 拳 / 天", imageKey: "Grapefruit", alt: "柚子", seasonal: ["autumn", "winter"], note: "低 GI 水果；如正在用药，先确认是否有葡萄柚 / 柚子相互作用风险。" },
-        { id: "walnut", name: "核桃仁", priority: "坚果 1 小把 / 周", imageKey: "Walnuts", alt: "核桃仁", seasonal: ["spring", "summer", "autumn", "winter"], note: "脂肪密度高；按 1 小把 / 周或 10-15g 控量，不随手抓。" },
-        { id: "almond", name: "杏仁", priority: "坚果 1 小把 / 周", imageKey: "Almonds", alt: "杏仁", seasonal: ["spring", "summer", "autumn", "winter"], note: "脂肪密度高；无糖无盐优先，按 10-15g 控量。" }
+        { id: "walnut", name: "核桃仁", priority: "坚果 1 小把 / 周", imageKey: "Walnuts", alt: "核桃仁", seasonal: ["spring", "summer", "autumn", "winter"], note: "脂肪密度高；按 1 小把 / 周或 10-15g 控量，不随手抓。" }
       ]
     };
 
@@ -1949,7 +1860,6 @@
     ["carbs", "proteins", "fibers", "snacks"].forEach((group) => {
       FOODS[group].push(...(NHC.foods[group] || []));
     });
-    FOODS.seasonings = NHC.foods.seasonings || [];
 
     const MAX_TEMPLATE_OPTIONS = 3;
 
@@ -2007,7 +1917,7 @@
       {
         id: "steam-pan",
         title: "蒸后拌模板",
-        bestFor: "红薯、紫薯、杂粮馒头、鸡腿、茄子、平菇",
+        bestFor: "红薯、紫薯、玉米、鸡腿、茄子、平菇",
         tools: "蒸锅 + 不粘锅",
         time: "20-30 分钟",
         keyPoint: "主食先蒸熟定量，蛋白和蔬菜只用少油做香。",
@@ -2018,14 +1928,14 @@
 
     const TEMPLATE_MATCH_RULES = {
       blanch: {
-        proteins: ["shrimp", "fish", "shellfish", "crayfish", "chicken", "chicken-leg"],
+        proteins: ["shrimp", "fish", "shellfish", "chicken", "chicken-leg"],
         carbs: [],
         fibers: ["spinach", "lettuce", "water-spinach", "youmaicai", "bok-choy", "chinese-broccoli", "broccoli", "cauliflower", "napa", "celtuce"]
       },
       soup: {
-        proteins: ["shrimp", "fish", "egg", "tofu", "tofu-skin", "shellfish", "crayfish", "skinless-duck", "lean-lamb"],
-        carbs: ["soba", "whole-wheat-pasta", "mixed-grain-bun", "corn", "lotus-root"],
-        fibers: ["spinach", "chrysanthemum", "bok-choy", "napa", "mushroom", "wood-ear", "oyster-mushroom", "enoki", "shimeji", "tomato", "winter-melon", "radish", "loofah", "kelp", "wakame", "nori"]
+        proteins: ["shrimp", "fish", "egg", "tofu", "tofu-skin", "shellfish", "skinless-duck", "lean-lamb"],
+        carbs: ["soba", "corn", "lotus-root"],
+        fibers: ["spinach", "chrysanthemum", "bok-choy", "napa", "mushroom", "wood-ear", "oyster-mushroom", "enoki", "shimeji", "tomato", "winter-melon", "radish", "loofah", "kelp", "nori"]
       },
       "stir-fry": {
         proteins: ["chicken", "chicken-leg", "dried-tofu", "tofu-skin", "lean-pork", "lean-beef", "skinless-duck", "lean-lamb", "egg"],
@@ -2033,18 +1943,18 @@
         fibers: ["water-spinach", "youmaicai", "bok-choy", "cauliflower", "cabbage", "mushroom", "wood-ear", "oyster-mushroom", "king-oyster", "shimeji", "celery", "zucchini", "carrot", "bitter-melon", "celtuce", "pepper"]
       },
       steam: {
-        proteins: ["fish", "egg", "chicken", "chicken-leg", "crayfish"],
-        carbs: ["sweet-potato", "purple-sweet-potato", "mixed-grain-bun", "corn", "potato", "taro", "yam", "pumpkin"],
+        proteins: ["fish", "egg", "chicken", "chicken-leg"],
+        carbs: ["sweet-potato", "purple-sweet-potato", "corn", "potato", "taro", "yam", "pumpkin"],
         fibers: ["winter-melon", "loofah", "eggplant", "mushroom", "oyster-mushroom"]
       },
       "cold-mix": {
         proteins: ["shrimp", "egg", "tofu", "dried-tofu", "tofu-skin", "edamame"],
-        carbs: ["quinoa", "tricolor-quinoa", "brown-rice", "black-rice", "beans", "oats"],
+        carbs: ["quinoa", "brown-rice", "black-rice", "oats"],
         fibers: ["spinach", "lettuce", "broccoli", "purple-cabbage", "wood-ear", "cucumber", "tomato", "celtuce"]
       },
       "steam-pan": {
         proteins: ["chicken", "chicken-leg", "lean-pork", "lean-beef", "skinless-duck", "lean-lamb"],
-        carbs: ["sweet-potato", "purple-sweet-potato", "mixed-grain-bun", "corn", "potato", "taro", "lotus-root", "yam", "pumpkin"],
+        carbs: ["sweet-potato", "purple-sweet-potato", "corn", "potato", "taro", "lotus-root", "yam", "pumpkin"],
         fibers: ["mushroom", "oyster-mushroom", "king-oyster", "radish", "carrot", "eggplant"]
       }
     };
@@ -2070,38 +1980,28 @@
       seasonFilter: "auto",
       query: ""
     };
-    const openMoreGroups = new Set();
 
     const allFoods = [...FOODS.carbs, ...FOODS.proteins, ...FOODS.fibers, ...FOODS.snacks];
     const byId = Object.fromEntries(allFoods.map((food) => [food.id, food]));
-
-    // 常用池 = 原有食材 + 生成脚本按华东食谱出现次数标注 tier:"common" 的卫健委食材；其余为 "more"
-    function foodTier(food) {
-      return food.tier === "more" ? "more" : "common";
-    }
 
     function foodMatches(food, query) {
       const q = query.trim().toLowerCase();
       return !q || `${food.name} ${food.alt || ""}`.toLowerCase().includes(q);
     }
 
-    function foodGridModel(group, query) {
-      const searching = Boolean(String(query || "").trim());
-      const matched = FOODS[group].filter((food) => foodMatches(food, query || ""));
-      const common = matched.filter((food) => foodTier(food) === "common");
-      const more = matched.filter((food) => foodTier(food) === "more");
-      return { common, more, openMore: searching && more.length > 0 };
+    function filteredFoods(group, query) {
+      return FOODS[group].filter((food) => foodMatches(food, query || ""));
     }
 
     function steadyMeals() {
       return [
         ["sweet-potato", "chicken-leg", ["oyster-mushroom", "water-spinach"], "steam-pan"],
         ["millet-rice", "lean-pork", ["celery", "wood-ear"], "stir-fry"],
-        ["tricolor-quinoa", "shrimp", ["broccoli", "lettuce"], "blanch"],
+        ["quinoa", "shrimp", ["broccoli", "lettuce"], "blanch"],
         ["brown-rice", "fish", ["tomato", "shimeji"], "soup"],
         ["soba", "tofu-skin", ["chrysanthemum", "wood-ear"], "soup"],
         ["corn", "shellfish", ["winter-melon", "bok-choy"], "soup"]
-      ].filter((meal) => [meal[0], meal[1], ...meal[2]].every((id) => byId[id] && foodTier(byId[id]) === "common"));
+      ].filter((meal) => [meal[0], meal[1], ...meal[2]].every((id) => byId[id]));
     }
 
     function getCurrentSeason() {
@@ -2216,26 +2116,8 @@
     function renderFoodGrids() {
       const query = state.query || "";
       Object.entries(FOOD_GRID_ROLES).forEach(([key, [group, role]]) => {
-        const model = foodGridModel(key, query);
         const grid = document.querySelector(`[data-role="${role}"]`);
-        const cards = (foods) => [...foods].sort(seasonSort).map((food) => renderFoodCard(food, group));
-        const nodes = cards(model.common);
-        if (model.more.length) {
-          const details = document.createElement("details");
-          details.className = "more-foods";
-          details.dataset.role = `more-${group}`;
-          details.open = model.openMore || openMoreGroups.has(group);
-          details.addEventListener("toggle", () => {
-            if (!state.query) details.open ? openMoreGroups.add(group) : openMoreGroups.delete(group);
-          });
-          const summary = document.createElement("summary");
-          summary.textContent = `更多（卫健委指南）· ${model.more.length} 种`;
-          const moreGrid = document.createElement("div");
-          moreGrid.className = "food-grid";
-          moreGrid.replaceChildren(...cards(model.more));
-          details.append(summary, moreGrid);
-          nodes.push(details);
-        }
+        const nodes = [...filteredFoods(key, query)].sort(seasonSort).map((food) => renderFoodCard(food, group));
         if (!nodes.length) {
           const empty = document.createElement("p");
           empty.className = "food-search-hint";
@@ -2391,8 +2273,6 @@
           messages.push("去皮鸭肉适合作为秋冬变化项；只吃瘦肉，先去皮去可见脂肪，汤菜记得撇油。");
         } else if (protein.id === "lean-lamb") {
           messages.push("羊肉属于低频变化项；选羊里脊或羊腿瘦肉，优先清炖撇油或少油快炒。");
-        } else if (protein.id === "crayfish") {
-          messages.push("小龙虾算蛋白，但更看做法；水煮、清蒸、少油蒜蓉可以，避开麻辣重油汤汁。");
         } else {
           messages.push(`${protein.name}适合作为这餐蛋白主轴，优先清蒸、白灼、汤煮、凉拌、少油快炒。`);
         }
@@ -2415,9 +2295,9 @@
       }
 
       if (snacks.length) {
-        messages.push(`可选加餐：${selectedNames(state.snacks)}。水果合计按 1 拳 / 天；核桃仁、杏仁按 1 小把 / 周或 10-15g 控量。`);
+        messages.push(`可选加餐：${selectedNames(state.snacks)}。水果合计按 1 拳 / 天；核桃仁按 1 小把 / 周或 10-15g 控量。`);
       } else {
-        messages.push("可选加餐不随正餐默认添加；需要时再选苹果、樱桃、草莓、蓝莓、柚子或少量核桃仁 / 杏仁。");
+        messages.push("可选加餐不随正餐默认添加；需要时再选苹果、樱桃、草莓、柚子或少量核桃仁。");
       }
 
       messages.push("吃饭顺序：蔬菜→蛋白/肉→主食。");
@@ -2841,16 +2721,6 @@
         `食谱出自国家卫健委发布的指南（2024 年版）附录 3 一日食谱示例，已按本页食材池去掉药食同源材料。<a href="${escapeHtml(NHC.source.url)}" rel="noopener noreferrer">查看原文 PDF</a>`;
     }
 
-    function renderSeasonings() {
-      document.querySelector('[data-role="seasoning-grid"]').replaceChildren(
-        ...FOODS.seasonings.map((food) => {
-          const chip = document.createElement("span");
-          chip.textContent = `${food.name}·${food.source}`;
-          return chip;
-        })
-      );
-    }
-
     function setView(view) {
       document.querySelector(".shell").dataset.view = view;
       document.querySelectorAll('[data-action="view"]').forEach((button) => {
@@ -2868,7 +2738,6 @@
       renderRecipes();
       renderCookingTemplates();
       renderNhcView();
-      renderSeasonings();
     }
 
     document.querySelector('[data-action="random"]').addEventListener("click", randomSteadyMeal);
@@ -2878,11 +2747,10 @@
       const hint = document.querySelector('[data-role="food-search-hint"]');
       if (state.query.trim()) {
         const hits = Object.entries(FOOD_GRID_ROLES).map(([key, [group]]) => {
-          const model = foodGridModel(key, state.query);
-          return { group, count: model.common.length + model.more.length };
+          return { group, count: filteredFoods(key, state.query).length };
         });
         const total = hits.reduce((sum, item) => sum + item.count, 0);
-        hint.textContent = total ? `匹配 ${total} 种，更多分组已自动展开` : "没有匹配的食材";
+        hint.textContent = total ? `匹配 ${total} 种` : "没有匹配的食材";
         const first = hits.find((item) => item.count);
         if (first) state.openStep = first.group;
       } else {
