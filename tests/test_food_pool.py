@@ -90,9 +90,8 @@ def test_food_pool_page_is_published_from_site_only() -> None:
         "dishGroups",
         "final-recipes",
         "最终菜谱",
-        "适配原因",
-        "少油改法",
-        "2-4 步做法",
+        "少油要点",
+        "做法步骤",
     ]
     for fragment in required_fragments:
         assert fragment in html, f"公开 food-pool 页面缺少片段：{fragment}"
@@ -131,74 +130,52 @@ def test_food_pool_uses_chinese_home_kitchen_food_pool() -> None:
     for food in uncommon_foods:
         assert food not in html, f"Food Pool 默认池不应保留中国家常不常见项：{food}"
 
-    assert "荞麦面半份" in html
-    assert "不和米饭叠加" in html
+    assert "荞麦粉为主" in html
+    assert "荞麦面半份" not in html
 
 
 def test_food_pool_diabetes_friendly_food_notes_and_meal_guidance() -> None:
     html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
 
     updated_note_fragments = [
-        "纯燕麦片 / 水煮 / 非速溶甜麦片",
+        "纯燕麦片水煮（非速溶甜麦片）",
         "半根左右",
         "不叠米饭",
-        "拳头量",
-        "晚餐减半",
+        "午餐约 1 拳、晚餐约半拳",
+        "优先蒸或煮",
         "蒸煮后放凉更稳",
         "避免油炸",
         "2-3 个小芋头内",
         "淀粉类蔬菜，清炒或凉拌",
-        "适量，升糖略快",
-        "尽量 100% 荞麦",
-        "少酱汁",
-        "去皮少油，不等于带皮鸡腿",
+        "贝贝/板栗南瓜可替代主食",
+        "少精白面粉的挂面",
+        "比鸡胸肉更嫩",
         "不卤肉、不红烧糖汁",
     ]
     for fragment in updated_note_fragments:
         assert fragment in html, f"Food Pool 应更新食材备注：{fragment}"
 
     meal_guidance_fragments = [
-        "吃饭顺序：蔬菜→蛋白/肉→主食",
-        "主食吃硬不吃软、放凉一点更稳",
-        "勾芡、糖醋、红烧糖汁、蜜汁、照烧甜酱、重油卤肉、软烂粥",
-        "清蒸、白灼、汤煮、凉拌、少油快炒",
-        "晚餐七八分饱，主食减量",
+        "进餐顺序：先吃蔬菜，再吃蛋白，最后吃主食。",
+        "主食尽量粒粒分明",
+        "调味少糖、少勾芡",
+        "清蒸、白灼、汤煮、凉拌、少油快炒或蒸后拌",
+        "晚餐七八分饱",
     ]
     for fragment in meal_guidance_fragments:
         assert fragment in html, f"组合分析或做法模板应提示控糖友好做法：{fragment}"
 
 
-def test_food_pool_source_note_mentions_snacks_fruit_nuts_and_optional_fasting() -> None:
+def test_food_pool_source_note_is_plain_daily_reference() -> None:
     html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
 
-    lifestyle_fragments = [
-        "水果放加餐，不默认随正餐",
-        "低 GI 水果包括苹果、樱桃、草莓、柚子",
-        "核桃仁按 1 小把 / 周或 10-15g 控量",
-        "12 小时夜间轻断食是可选习惯，不是强制医学建议",
-    ]
-    for fragment in lifestyle_fragments:
-        assert fragment in html, f"source-note 附近应补充非交互提示：{fragment}"
-
-
-def test_food_pool_aligns_with_hospital_exchange_table_notes() -> None:
-    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
-
-    exchange_fragments = [
-        "食物交换份对照",
-        "鸡肉、瘦牛肉片、鱼类、明虾 / 河虾、鸡蛋、南 / 北豆腐",
-        "纯牛奶放早餐或加餐",
-        "主食优先玉米、燕麦、红薯、山药、南瓜、土豆",
-        "少选白面条、白馒头和包子",
-        "按 1 拳 / 天",
-        "核桃仁按 1 小把 / 周",
-        "明虾 / 河虾",
-        "鱼类（鲈鱼 / 草鱼）",
-        "南 / 北豆腐",
-        "瘦牛肉片",
-    ]
-    for fragment in exchange_fragments:
-        assert fragment in html, f"Food Pool 应对齐食物交换份表：{fragment}"
+    assert "日常参考：午晚餐半盘蔬菜" in html
+    assert "水果约 1 拳 / 天，坚果约 10g / 天" in html
+    assert "本页只做日常执行参考，不能替代营养师建议。" in html
+    for fragment in ["轻断食", "食物交换份", "低 GI 水果包括", "少选白面条、白馒头和包子"]:
+        assert fragment not in html, f"页脚不应再保留旧说法：{fragment}"
+    for food in ["明虾 / 河虾", "鱼类（鲈鱼 / 草鱼）", "南 / 北豆腐", "瘦牛肉片"]:
+        assert food in html
 
 
 def test_food_pool_expands_meat_variety_without_turkey() -> None:
@@ -212,7 +189,7 @@ def test_food_pool_expands_meat_variety_without_turkey() -> None:
         assert food in html, f"想肉区应补充用户认可的变化项：{food}"
 
     guidance_fragments = [
-        "鸭肉只选去皮瘦肉",
+        "只选去皮瘦肉",
         "白萝卜清炖后撇油",
     ]
     for fragment in guidance_fragments:
@@ -261,7 +238,8 @@ def test_food_pool_corrects_requested_food_images_and_edamame_label() -> None:
     for wrong_image in wrong_image_reuses:
         assert wrong_image not in html, f"不能继续复用明显不匹配的图片：{wrong_image}"
 
-    assert "毛豆属于豆类蛋白，也有碳水" in html
+    assert "毛豆属于豆类蛋白" not in html
+    assert "鲜大豆类，蛋白高但也含少量植物油脂和碳水" in html
 
 
 def test_food_pool_uses_better_requested_ingredient_images() -> None:
@@ -340,8 +318,7 @@ def test_food_pool_adds_optional_fruit_and_nut_interactions() -> None:
         'assets/food/strawberry.webp',
         'assets/food/grapefruit.webp',
         'assets/food/walnut.webp',
-        '水果合计按 1 拳 / 天',
-        '核桃仁按 1 小把 / 周或 10-15g 控量',
+        '正餐外按需选，水果 1 拳 / 天，坚果约 10g / 天。',
     ]
     for fragment in interaction_fragments:
         assert fragment in html, f"Food Pool 应把水果/坚果做成可选加餐交互项：{fragment}"
@@ -358,20 +335,20 @@ state.snacks = ["apple", "walnut"];
     )
     assert result["snacks"] == ["apple", "walnut"]
     assert result["names"] == "苹果 + 核桃仁"
-    assert any("可选加餐：苹果 + 核桃仁" in item for item in result["analysis"])
+    assert any("加餐：苹果 + 核桃仁" in item for item in result["analysis"])
 
 
 def test_food_pool_final_recipes_are_execution_cards_with_cooking_templates() -> None:
     html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
 
     execution_card_fragments = [
-        "执行卡",
+        "做菜要点",
         "工具",
         "耗时",
         "难度",
         "家人加量",
-        "关键判断",
-        "失败兜底",
+        "少油要点",
+        "翻车补救",
         "templateId",
     ]
     for fragment in execution_card_fragments:
@@ -404,7 +381,7 @@ def test_food_pool_final_recipe_waits_for_template_and_uses_selected_foods() -> 
         "selectTemplate",
         "canBuildFinalRecipe",
         "buildFinalRecipe",
-        "先选完主食、蛋白、蔬菜和做法模板",
+        "在上方选好主食、蛋白、蔬菜和做法，这里就会生成菜谱。",
     ]
     for fragment in required_flow_fragments:
         assert fragment in html, f"最终菜谱应等到选完做法模板后再生成：{fragment}"
@@ -445,7 +422,7 @@ def test_food_pool_borrows_polished_lovable_layout_patterns() -> None:
 
     required_fragments = [
         'class="brand-lockup"',
-        'Food Pool · 食养选餐器',
+        '食养选餐器 · 家常减脂搭配',
         'class="hero-title-line"',
         'class="season-options"',
         'data-action="season"',
@@ -477,9 +454,7 @@ def test_food_pool_random_meal_button_explains_its_effect() -> None:
         'aria-label="快捷配餐"',
         '一键随机生成一餐',
         'aria-describedby="random-help"',
-        '不知道怎么选时点这里',
-        '自动按当前时令填好主食、蛋白、蔬菜和做法模板',
-        '水果 / 坚果加餐仍需自己手动选',
+        '不知道吃什么？点一下按当季配好一餐。',
     ]
     for fragment in required_fragments:
         assert fragment in html, f"随机配餐入口需要更明确说明按钮作用：{fragment}"
@@ -518,7 +493,8 @@ state.seasonFilter = "auto";
 def test_food_pool_mobile_recipe_cards_stack_cleanly() -> None:
     html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
 
-    start = html.index("@media (max-width: 720px)")
+    assert "@media (max-width: 720px)" not in html, "720px 断点改为 719px，避免与 min-width: 720px 同时命中"
+    start = html.index("@media (max-width: 719px)")
     depth, pos = 0, html.index("{", start)
     for pos in range(pos, len(html)):
         depth += {"{": 1, "}": -1}.get(html[pos], 0)
@@ -534,11 +510,10 @@ def test_food_pool_plate_shows_hand_portion_guidance() -> None:
 
     required_fragments = [
         'class="plate-portion"',
-        '半盘蔬菜 / 高纤维',
-        '约 2 个拳头；中晚餐约 250g',
-        '约 1 个掌心；午晚各一掌',
-        '约 0.5-1 个拳头；晚餐偏 0.5 拳',
-        '补到约 2 个拳头 / 半盘以上',
+        '半盘蔬菜 / 菌藻',
+        '午晚每餐约 2 拳（生重约 250g）',
+        '每餐约 1 掌心（鸡蛋 1–2 个）',
+        '午餐约 1 拳，晚餐约半拳',
     ]
     for fragment in required_fragments:
         assert fragment in html, f"减脂餐盘应直接标注拳头/掌心份量：{fragment}"
@@ -974,3 +949,152 @@ def test_recipe_card_shows_cooking_method_illustration() -> None:
     html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
     assert "${recipeMethodHtml(recipe)}" in html
     assert "成品菜谱示意图" not in html
+
+
+# ---- 文字与视觉第二轮（2026-12-17 AGY 审阅落地） ----
+
+def test_round2_eggplant_and_chicken_names() -> None:
+    result = run_food_pool_probe(
+        """
+({ eggplant: byId["eggplant"].name, chicken: byId["chicken"].name, chickenAlt: byId["chicken"].alt })
+"""
+    )
+    assert "少油" not in result["eggplant"]
+    assert result["eggplant"] == "茄子"
+    assert result["chicken"] == "鸡胸肉" and result["chickenAlt"] == "鸡胸肉"
+
+
+def test_round2_nuts_use_10g_per_day() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    assert "1 小把 / 周" not in html
+    assert "10-15g" not in html
+    result = run_food_pool_probe("({ walnut: byId['walnut'] })")
+    assert result["walnut"]["priority"] == "坚果约 10g / 天"
+    assert "约 10g" in result["walnut"]["note"] and "2–3 个核桃仁" in result["walnut"]["note"]
+
+
+def test_round2_removed_wording() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    for word in ["会加分", "轻断食", "已生成", "当前选择", "照着做", "适配原因", "少油改法", "2-4 步做法",
+                 "执行卡", "失败兜底", "蛋白主轴", "低频变化项", "蔬菜 / 高纤维", "Food Pool · 食养选餐器",
+                 "完成蔬菜选择", "配餐选餐", "每周 1 次", "SimSun", "不糊成一锅", "按白灼处理："]:
+        assert word not in html, f"页面不应再出现：{word}"
+    assert "kcal 一日食谱" not in html and "`${kcal}kcal`" not in html, "热量单位用千卡"
+
+
+def test_round2_kcal_shown_in_qianka() -> None:
+    result = run_food_pool_probe(
+        """
+const recipe = filteredNhcRecipes({ region: "华东", season: "winter", kcal: 1600 })[0];
+({ html: nhcRecipeHtml(recipe) });
+"""
+    )
+    assert "1600 千卡" in result["html"]
+    assert "kcal" not in result["html"]
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    assert "`${kcal} 千卡`" in html
+
+
+def test_round2_nhc_view_text() -> None:
+    html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
+    assert "按地区、季节和全天热量，查看《成人肥胖食养指南》一日参考食谱。" in html
+    assert "药食同源" not in html, "页面不再提药食同源"
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "药食同源材料（共 32 种）不进入食材池和食谱显示" not in readme
+
+
+def test_round2_stir_fry_protein_returns_and_is_seasoned() -> None:
+    result = run_food_pool_probe(
+        """
+state.carb = "millet-rice";
+state.protein = "lean-pork";
+state.fibers = ["celery", "wood-ear"];
+state.templateId = "stir-fry";
+const recipe = buildFinalRecipe();
+({ steps: recipe.steps, title: recipe.menuTitle, card: COOKING_TEMPLATES.find((t) => t.id === "stir-fry").steps });
+"""
+    )
+    steps = result["steps"]
+    assert any("倒回瘦猪肉" in step for step in steps), steps
+    assert any("临出锅前" in step and "翻匀" in step for step in steps), steps
+    assert result["title"] == "少油快炒：瘦猪肉 + 芹菜、木耳（配小米 / 二米饭）"
+    assert "临出锅前加少许调料翻匀" in result["card"][2]
+    assert "关火后再调味" not in " ".join(result["card"])
+
+
+def test_round2_steam_pan_steps_steam_then_mix() -> None:
+    result = run_food_pool_probe(
+        """
+state.carb = "sweet-potato";
+state.protein = "chicken-leg";
+state.fibers = ["eggplant"];
+state.templateId = "steam-pan";
+const recipe = buildFinalRecipe();
+const template = COOKING_TEMPLATES.find((t) => t.id === "steam-pan");
+({ steps: recipe.steps, tools: template.tools, cardSteps: template.steps, title: template.title });
+"""
+    )
+    text = " ".join(result["steps"])
+    assert result["title"] == "蒸后拌模板"
+    assert result["tools"] == "蒸锅 + 拌碗"
+    assert "蒸熟后" in text and "拌" in text, text
+    assert "煎" not in text and "焖" not in text, text
+    assert "煎" not in " ".join(result["cardSteps"])
+
+
+def test_round2_starchy_carbs_and_egg_portion() -> None:
+    result = run_food_pool_probe(
+        """
+const out = {};
+for (const id of ["yam", "sweet-potato", "purple-sweet-potato"]) {
+  state.carb = id; state.protein = null; state.fibers = []; state.snacks = [];
+  out[id] = buildAnalysis();
+}
+state.carb = "brown-rice"; state.protein = "egg"; state.fibers = ["tomato"]; state.templateId = "soup";
+out.egg = buildFinalRecipe().portionNote;
+out;
+"""
+    )
+    for food in ["yam", "sweet-potato", "purple-sweet-potato"]:
+        assert any("不再叠米饭" in item for item in result[food]), result[food]
+    assert "鸡蛋 1–2 个" in result["egg"]
+    assert "掌心" not in result["egg"]
+
+
+def test_round2_season_text_is_compact() -> None:
+    result = run_food_pool_probe(
+        """
+({
+  all: seasonText({ seasonal: ["spring", "summer", "autumn", "winter"] }),
+  aw: seasonText({ seasonal: ["autumn", "winter"] }),
+  ssa: seasonText({ seasonal: ["spring", "summer", "autumn"] }),
+  beef: byId["lean-beef"].seasonal.length,
+  celtuce: byId["celtuce"].seasonal
+})
+"""
+    )
+    assert result == {"all": "全年", "aw": "秋冬", "ssa": "春夏秋", "beef": 4, "celtuce": ["spring", "autumn"]}
+
+
+def test_round2_vegetables_not_orange() -> None:
+    result = run_food_pool_probe(
+        "FOODS.fibers.map((f) => priorityClass(f.priority)).filter(Boolean)"
+    )
+    assert result == []
+
+
+def test_round2_visual_rules() -> None:
+    css = page_css()
+    top = top_level_css(css)
+    assert "scrollbar-gutter" not in css
+    assert '"SimSun"' not in css
+    assert re.search(r"\.food-grid > \.food-search-hint\s*\{[^}]*grid-column:\s*1 / -1", css)
+    assert "::-webkit-search-cancel-button" in css
+    assert re.search(r"left:\s*calc\(50% \+ 22px\);\s*right:\s*calc\(-50% \+ 14px\);", top)
+    desktop = "".join(media_blocks(css, "(min-width: 1040px)"))
+    assert re.search(r"\.meal-progress\s*\{[^}]*grid-column:\s*1 / 2;", desktop)
+    assert re.search(r"\.nhc-view\s*\{[^}]*max-width:\s*920px;", desktop)
+    hover = "".join(media_blocks(css, "(hover: hover) and (pointer: fine)"))
+    assert ".step-toggle:hover" in hover and "button.template-card:hover" in hover
+    assert re.search(r'\[data-step="snack"\]:not\(\.is-complete\)\s*\{[^}]*border-style:\s*dashed', top)
+    assert "white-space: nowrap" in (rule_body(top, ".source-note a") or "")

@@ -1,5 +1,6 @@
 # CHANGELOG
 
+- 2026-12-17 落地 AGY 第二轮文字 37 条与视觉 12 条：改 site/index.html、README、测试与对比度检查。
 - 2026-12-17 最终菜谱新增 6 种做法示意图，按所选做法模板显示（`site/index.html`、`site/assets/methods/`、测试）。
 - 2026-12-17 最终菜谱食材图改为显示全部已选食材，不再只显示前 3 个（`site/index.html`、测试）。
 - 2026-12-17 接入 23 张新食材图并删 13 张无用图，食材池 100 种全部有图（`site/assets/food/`、SOURCES.md）。

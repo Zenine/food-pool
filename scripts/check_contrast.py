@@ -115,6 +115,20 @@ def main() -> int:
     primary_bg = over(prop(".primary-button", "background"), page_bg)
     panel_bg = over(prop(".nhc-view", "background"), page_bg)
 
+    selected_bg = over(prop('.food-card[aria-pressed="true"]', "background"), white)
+    seasonal_bg = over(prop(".chip.seasonal", "background"), white)
+    current_sel = '.season-option.is-current-season:not([aria-pressed="true"])'
+    current_season_bg = over(prop(current_sel, "background"), hero_warm)
+    current_season_fg = prop(current_sel, "color")
+    step_no_bg = over(prop(".recipe-card ol li::before", "background"), white)
+    steps_bg = over(prop(".recipe-card ol", "background"), white)
+    dish_bg = over(prop(".nhc-dishes li", "background"), white)
+    empty_hint_bg = over(prop(".food-grid > .food-search-hint", "background"), white)
+    count_hint_bg = over(prop(".food-search > .food-search-hint", "background"), page_bg)
+    snack_sel = '[data-step="snack"]:not(.is-complete) .step-number'
+    snack_no_bg = over(prop(snack_sel, "background"), white)
+    snack_no_fg = prop(snack_sel, "color")
+
     pairs: list[tuple[str, RGB, RGB, float]] = [
         ("--muted 在页面底", over(var("--muted"), page_bg), page_bg, 4.5),
         ("--muted 在 hero 暖底（.season-head）", over(var("--muted"), hero_warm), hero_warm, 4.5),
@@ -128,6 +142,17 @@ def main() -> int:
         ("原文链接 .nhc-source a", over(prop(".nhc-source a", "color"), panel_bg), panel_bg, 4.5),
         ("快捷配餐说明 .quick-random-note", over(prop(".quick-random-note", "color"), hero_warm), hero_warm, 4.5),
         ("餐盘份量 .plate-portion", over(prop(".plate-portion", "color"), white), white, 4.5),
+        ("食材卡备注 .food-note", over(prop(".food-note", "color"), white), white, 4.5),
+        ("来源标签 .chip.source（白底）", over(prop(".chip.source", "color"), white), white, 4.5),
+        ("来源标签 .chip.source（选中卡底）", over(prop(".chip.source", "color"), selected_bg), selected_bg, 4.5),
+        ("时令标签 .chip.seasonal", over(prop(".chip.seasonal", "color"), seasonal_bg), seasonal_bg, 4.5),
+        ("当季提示按钮 .season-option.is-current-season", over(current_season_fg, current_season_bg), current_season_bg, 4.5),
+        ("菜谱步骤编号", over(prop(".recipe-card ol li::before", "color"), step_no_bg), step_no_bg, 4.5),
+        ("菜谱步骤正文", over(prop(".recipe-card ol li", "color"), steps_bg), steps_bg, 4.5),
+        ("卫健委菜品用量 .nhc-dishes li span", over(var("--muted"), dish_bg), dish_bg, 4.5),
+        ("搜索空态 .food-grid > .food-search-hint", over(var("--muted"), empty_hint_bg), empty_hint_bg, 4.5),
+        ("搜索计数 .food-search > .food-search-hint", over(prop(".food-search-hint", "color"), count_hint_bg), count_hint_bg, 4.5),
+        ("加餐步骤编号", over(snack_no_fg, snack_no_bg), snack_no_bg, 4.5),
         ("步骤状态 .step-state", over(prop(".step-state", "color"), over(prop(".step-state", "background"), white)),
          over(prop(".step-state", "background"), white), 4.5),
     ]

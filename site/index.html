@@ -145,10 +145,10 @@
 
     h1 {
       margin-top: 10px;
-      font-family: "Songti SC", "STSong", "SimSun", "PingFang SC", serif;
-      font-size: 56px;
+      font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+      font-size: 40px;
       font-weight: 700;
-      line-height: 1.14;
+      line-height: 1.18;
     }
 
     .hero-title-line {
@@ -160,6 +160,7 @@
     }
 
     .lead {
+      margin-top: 10px;
       color: #3b443d;
       font-size: 16px;
       line-height: 1.65;
@@ -211,6 +212,7 @@
       background: rgba(255, 253, 247, 0.78);
       color: #445047;
       padding: 7px 8px;
+      font-size: 13.5px;
       font-weight: 700;
       transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
     }
@@ -223,20 +225,24 @@
     }
 
     .season-option.is-current-season:not([aria-pressed="true"]) {
-      border: 1px dashed #7a9c86;
-      background: #fffdf9;
-      color: var(--green-strong);
+      border: 1px solid #b9ccb9;
+      background: #fbfdf9;
+      color: #36473b;
     }
 
     .season-option.is-current-season::after {
       content: "";
       position: absolute;
-      top: 5px;
-      right: 5px;
+      top: 6px;
+      right: 6px;
       width: 5px;
       height: 5px;
       border-radius: 50%;
-      background: var(--green);
+      background: var(--orange);
+    }
+
+    .season-option.is-current-season[aria-pressed="true"]::after {
+      box-shadow: 0 0 0 1.5px #e4f1e8;
     }
 
     .season-option:active {
@@ -331,8 +337,8 @@
       content: "";
       position: absolute;
       top: 20px;
-      left: calc(50% + 24px);
-      right: calc(-50% + 24px);
+      left: calc(50% + 22px);
+      right: calc(-50% + 14px);
       height: 2px;
       background: var(--line-strong);
     }
@@ -359,9 +365,13 @@
       color: var(--green-strong);
     }
 
+    .progress-step.is-active {
+      background: #edf5ef;
+    }
+
     .progress-step.is-active .progress-number {
       border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(47, 111, 79, 0.12);
+      box-shadow: 0 0 0 4px rgba(47, 111, 79, 0.24);
     }
 
     .progress-step.is-complete .progress-number {
@@ -507,11 +517,19 @@
 
     .food-search input:focus {
       border-color: var(--green-action);
-      box-shadow: 0 0 0 3px rgba(40, 100, 70, 0.14);
+      box-shadow: 0 0 0 3px rgba(40, 100, 70, 0.24);
     }
 
     .food-search input:focus-visible {
       outline: none;
+    }
+
+    .food-search input[type="search"]::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23536056' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E") no-repeat center;
     }
 
     .food-search-hint {
@@ -523,6 +541,25 @@
       font-size: 12.5px;
     }
 
+    .food-search > .food-search-hint {
+      display: inline-flex;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e6f0e6;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .food-grid > .food-search-hint {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: 14px 12px;
+      text-align: center;
+      background: #f6f8f4;
+      border: 1px dashed var(--line-strong);
+      color: var(--muted);
+    }
+
     .food-search-hint:empty {
       display: none;
     }
@@ -531,7 +568,8 @@
     .food-card {
       position: relative;
       min-height: 154px;
-      border: 1px solid var(--line);
+      border: 1px solid #d3dcd0;
+      box-shadow: 0 1px 2px rgba(26, 42, 32, 0.035);
       border-radius: var(--radius-md);
       background: var(--paper-strong);
       padding: 0;
@@ -582,9 +620,9 @@
 
 
     .food-card-body {
-      padding: 8px 9px 10px;
+      padding: 9px 10px 11px;
       display: grid;
-      gap: 5px;
+      gap: 6px;
       align-content: start;
       min-width: 0;
     }
@@ -595,7 +633,8 @@
     }
 
     .food-title strong {
-      font-size: 15px;
+      color: var(--ink);
+      font-size: 15.5px;
       line-height: 1.25;
     }
 
@@ -608,12 +647,12 @@
     .chip {
       display: inline-flex;
       align-items: center;
-      min-height: 21px;
+      min-height: 19px;
       border-radius: 999px;
-      padding: 2px 8px;
+      padding: 1px 7px;
       background: var(--soft);
       color: var(--green-strong);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       line-height: 1.2;
       white-space: nowrap;
@@ -630,20 +669,21 @@
     }
 
     .chip.seasonal {
-      background: #fcf1cc;
-      color: #684c0b;
+      background: #f9eed0;
+      color: #664807;
     }
 
     .chip.source {
-      background: #f3f7f8;
-      border: 1px solid #d0dfe4;
-      color: var(--blue);
+      background: transparent;
+      border: 1px solid #d5ded2;
+      color: #526056;
+      font-weight: 500;
     }
 
     .food-note {
-      color: var(--muted);
+      color: #4b584e;
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.48;
     }
 
     .step-footer {
@@ -685,9 +725,15 @@
       border-left: 3px solid var(--green);
       border-radius: 10px;
       background: #f1f7f2;
-      padding: 10px 12px;
+      padding: 8px 11px;
       display: grid;
+      grid-template-rows: auto 1fr auto;
       gap: 4px;
+      min-width: 0;
+    }
+
+    .plate-box:first-child {
+      border-left-width: 4px;
     }
 
     .plate-box:nth-child(2) {
@@ -719,7 +765,8 @@
       font-size: 12px;
       font-style: normal;
       font-weight: 500;
-      line-height: 1.35;
+      font-size: 11.5px;
+      line-height: 1.4;
     }
 
     .analysis-list {
@@ -743,9 +790,9 @@
       border-bottom: 1px solid #e9eee4;
       background: transparent;
       color: #39433b;
-      padding: 8px 0 8px 14px;
+      padding: 6px 0 6px 13px;
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
     .analysis-list li:last-child {
@@ -756,7 +803,7 @@
       content: "";
       position: absolute;
       left: 0;
-      top: 16px;
+      top: 13px;
       width: 5px;
       height: 5px;
       border-radius: 50%;
@@ -782,7 +829,7 @@
       grid-template-columns: repeat(var(--combo-count, 3), minmax(0, 1fr));
       height: 128px;
       border-bottom: 1px solid var(--line);
-      background: #f6f8f3;
+      background: #f4f7f1;
     }
 
     .recipe-combo-image img {
@@ -791,9 +838,8 @@
       min-height: 0;
       object-fit: contain;
       padding: 8px;
-      background: #f6f8f3;
       mix-blend-mode: multiply;
-      border-right: 1px solid rgba(217, 223, 210, 0.72);
+      border-right: 1px solid rgba(217, 223, 210, 0.45);
     }
 
     .recipe-combo-image img:last-child {
@@ -813,7 +859,7 @@
       margin: 0;
       padding: 8px 12px 8px 8px;
       border-radius: 12px;
-      background: #f6f8f3;
+      background: #f4f7f1;
     }
 
     .recipe-method img {
@@ -848,22 +894,11 @@
     }
 
     .recipe-title-row h3 {
-      font-size: 16px;
+      font-size: 19px;
       line-height: 1.35;
       min-width: 0;
     }
 
-    .score {
-      min-width: 46px;
-      border-radius: 999px;
-      padding: 3px 7px;
-      background: #e4f1e8;
-      color: var(--green-strong);
-      font-size: 11px;
-      font-weight: 600;
-      text-align: center;
-      white-space: nowrap;
-    }
 
     .recipe-card p,
     .recipe-card ol {
@@ -875,16 +910,19 @@
 
     .recipe-card ol {
       list-style: none;
-      padding-left: 0;
       counter-reset: recipe-step;
       display: grid;
-      gap: 6px;
+      gap: 10px;
+      background: #f5f9f3;
+      border: 1px solid #dce7d8;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
     }
 
     .recipe-card ol li {
       counter-increment: recipe-step;
       position: relative;
-      padding-left: 28px;
+      padding-left: 32px;
       color: #222923;
       font-size: 14px;
       line-height: 1.65;
@@ -895,13 +933,13 @@
       position: absolute;
       left: 0;
       top: 2px;
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: #e4f1e8;
-      color: var(--green-strong);
+      background: var(--green);
+      color: #fff;
       font-size: 12px;
       font-weight: 700;
       line-height: 1;
@@ -919,8 +957,8 @@
 
     .recipe-label {
       color: var(--green-strong);
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
     }
 
     .recipe-ingredients {
@@ -930,12 +968,17 @@
     }
 
     .recipe-execution {
-      border: 1px solid rgba(124, 151, 111, 0.26);
+      border: 1px solid #dfe7da;
       border-radius: var(--radius-md);
-      background: #fbfcf7;
-      padding: 9px;
+      background: #ffffff;
+      padding: 12px;
       display: grid;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .recipe-execution .recipe-block {
+      border-top: 1px solid #eaf0e6;
+      padding-top: 8px;
     }
 
     .execution-grid {
@@ -946,7 +989,7 @@
 
     .execution-item {
       border-radius: var(--radius-sm);
-      background: #f1f5ec;
+      background: #f4f7f1;
       padding: 7px 8px;
       min-width: 0;
     }
@@ -989,9 +1032,45 @@
       appearance: none;
     }
 
+    button.template-card {
+      position: relative;
+      transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    }
+
     button.template-card[aria-pressed="true"] {
-      border-color: var(--green);
+      border-color: var(--green-action);
+      background: #f2f8f4;
       box-shadow: 0 0 0 3px rgba(47, 111, 79, 0.14);
+    }
+
+    button.template-card[aria-pressed="true"]::after {
+      content: "✓";
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--green-action);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    button.template-card[aria-pressed="true"] h3 {
+      padding-right: 28px;
+    }
+
+    [data-step="snack"]:not(.is-complete) {
+      border-style: dashed;
+      background: #fcfdf9;
+    }
+
+    [data-step="snack"]:not(.is-complete) .step-number {
+      background: #eef2eb;
+      color: #4d5a50;
     }
 
     .template-card h3 {
@@ -1039,8 +1118,14 @@
       color: #4f5951;
       font-size: 12.5px;
       line-height: 1.7;
-      max-width: 82ch;
-      padding: 0 2px 8px;
+      width: 100%;
+      max-width: none;
+      padding: 0 max(2px, calc(100% - 82ch)) 0 2px;
+    }
+
+    .source-note + .source-note {
+      margin-top: -6px;
+      padding-bottom: 8px;
     }
 
     .result-panel + .source-note {
@@ -1055,6 +1140,7 @@
       text-decoration: underline;
       text-underline-offset: 3px;
       text-decoration-color: rgba(32, 75, 57, 0.40);
+      white-space: nowrap;
     }
 
     @media (min-width: 720px) {
@@ -1080,6 +1166,10 @@
       .plate-box:first-child {
         grid-column: 1 / -1;
       }
+
+      .execution-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
     @media (min-width: 860px) {
@@ -1091,12 +1181,14 @@
       }
 
       h1 {
-        font-size: 68px;
+        font-size: clamp(32px, 3.6vw, 46px);
+        line-height: 1.18;
+        letter-spacing: -0.02em;
       }
 
       .shell[data-view="nhc"] .hero {
         grid-template-columns: 1fr;
-        padding: 18px 24px;
+        padding: 14px 20px;
       }
     }
 
@@ -1111,9 +1203,9 @@
       }
 
       .meal-progress {
-        grid-column: 1 / -1;
-        width: min(760px, 100%);
-        justify-self: center;
+        grid-column: 1 / 2;
+        width: 100%;
+        justify-self: stretch;
       }
 
       .main-column {
@@ -1129,15 +1221,25 @@
       }
 
       .result-panel {
+        grid-column: 2 / 3;
+        grid-row: 3 / span 2;
         position: sticky;
         top: 18px;
         max-height: calc(100vh - 36px);
         overflow-y: auto;
-        scrollbar-gutter: stable;
+        padding: 18px 18px 28px;
+        scrollbar-width: thin;
+        scrollbar-color: #c2cfc0 transparent;
+        background:
+          linear-gradient(rgba(255, 253, 247, 1) 30%, rgba(255, 253, 247, 0)) center top / 100% 28px no-repeat local,
+          linear-gradient(rgba(255, 253, 247, 0), rgba(255, 253, 247, 1) 70%) center bottom / 100% 28px no-repeat local,
+          radial-gradient(farthest-side at 50% 0, rgba(26, 42, 32, 0.10), rgba(26, 42, 32, 0)) center top / 100% 12px no-repeat scroll,
+          radial-gradient(farthest-side at 50% 100%, rgba(26, 42, 32, 0.10), rgba(26, 42, 32, 0)) center bottom / 100% 12px no-repeat scroll,
+          rgba(255, 253, 247, 0.96);
       }
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 719px) {
       .shell {
         grid-template-columns: 1fr;
       }
@@ -1151,16 +1253,22 @@
       }
 
       .hero {
-        padding: 14px 14px 12px;
-        gap: 10px;
+        padding: 12px 12px 10px;
+        gap: 8px;
       }
 
       h1 {
-        font-size: 34px;
-        line-height: 1.12;
+        margin-top: 6px;
+        font-size: 26px;
+        line-height: 1.2;
+      }
+
+      .hero-title-line {
+        display: inline;
       }
 
       .lead {
+        margin-top: 6px;
         font-size: 13.5px;
         line-height: 1.55;
       }
@@ -1171,19 +1279,64 @@
       }
 
       .season-option {
-        min-height: 40px;
+        min-height: 36px;
       }
 
       .button-row {
         grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
       }
 
+      .quick-random-card {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .meal-progress {
+        padding: 6px;
+      }
+
+      .progress-step {
+        min-height: 44px;
+        gap: 3px;
+      }
+
+      .progress-number {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+      }
+
+      .progress-step:not(:last-child)::after {
+        top: 17px;
+        left: calc(50% + 19px);
+        right: calc(-50% + 11px);
+      }
+
       .food-card {
-        grid-template-rows: 92px 1fr;
+        grid-template-rows: 80px 1fr;
+        min-height: 136px;
       }
 
       .food-card img {
-        height: 92px;
+        height: 80px;
+      }
+
+      .recipe-title-row h3 {
+        font-size: 17px;
+      }
+
+      .nhc-options[data-role="nhc-region"],
+      .nhc-options[data-role="nhc-season"] {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .nhc-options[data-role="nhc-region"] .season-option,
+      .nhc-options[data-role="nhc-season"] .season-option {
+        min-width: 0;
+        padding: 0 4px;
+        font-size: 13.5px;
       }
 
 
@@ -1205,6 +1358,30 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: start;
+      }
+    }
+
+    @media (min-width: 360px) and (max-width: 719px) {
+      .season-options {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 4px;
+      }
+
+      .season-option {
+        min-height: 36px;
+        padding: 4px 2px;
+        font-size: 12.5px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .nhc-meal {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .nhc-meal-title {
+        justify-self: start;
       }
     }
 
@@ -1371,11 +1548,19 @@
       list-style: none;
     }
 
+    .nhc-dishes {
+      gap: 8px 12px;
+    }
+
     .nhc-dishes li {
       display: grid;
       gap: 2px;
       line-height: 1.5;
       align-content: start;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #f9fbf7;
+      border: 1px solid #e9efe5;
     }
 
     .nhc-dishes li span {
@@ -1434,7 +1619,7 @@
 
       .nhc-dishes {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px 28px;
+        gap: 8px 12px;
       }
     }
 
@@ -1445,14 +1630,52 @@
       }
 
       .view-switch {
-        width: min(420px, 100%);
+        width: min(360px, 100%);
+        justify-self: center;
+        padding: 3px;
+      }
+
+      .view-switch button {
+        min-height: 40px;
+      }
+
+      .nhc-view {
+        max-width: 920px;
+        width: 100%;
         justify-self: center;
       }
+    }
+
+    .shell[data-view="nhc"] .hero {
+      padding: 14px 20px;
+      gap: 4px;
+    }
+
+    .shell[data-view="nhc"] h1 {
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .shell[data-view="nhc"] .hero-title-line {
+      display: inline;
+    }
+
+    .shell[data-view="nhc"] .lead {
+      display: none;
     }
 
     @media (hover: hover) and (pointer: fine) {
       .food-card:hover {
         border-color: var(--green);
+      }
+
+      .step-toggle:hover {
+        background: #f7faf5;
+      }
+
+      button.template-card:hover {
+        border-color: var(--green);
+        background: #f8fbf7;
       }
 
       .progress-step:hover {
@@ -1502,13 +1725,12 @@
         <div>
           <div class="brand-lockup">
             <span class="brand-mark" aria-hidden="true">食</span>
-            <span>Food Pool · 食养选餐器</span>
+            <span>食养选餐器 · 家常减脂搭配</span>
           </div>
           <h1 id="page-title">
-            <span class="hero-title-line">今天这餐</span>
-            <span class="hero-title-line hero-title-accent">怎么配</span>
+            <span class="hero-title-line">今天这餐</span><span class="hero-title-line hero-title-accent">怎么配</span>
           </h1>
-          <p class="lead">主食 1 个 + 蛋白 1 个 + 蔬菜 / 高纤维 1-2 个，最后选做法模板。减脂者主食减量，其他家人可加主食；同一锅菜，不必拆成两套饭。</p>
+          <p class="lead">主食 1 样 + 蛋白 1 样 + 蔬菜 1–2 样，再选做法。减脂者少吃主食，家人正常加主食；一家人同桌吃，不用另开小灶。</p>
         </div>
 
         <div class="hero-actions">
@@ -1531,20 +1753,20 @@
               <button type="button" class="primary-button" data-action="random" aria-describedby="random-help">一键随机生成一餐</button>
               <button type="button" class="text-button" data-action="clear">清空重选</button>
             </div>
-            <p class="quick-random-note" id="random-help">不知道怎么选时点这里：会自动按当前时令填好主食、蛋白、蔬菜和做法模板；水果 / 坚果加餐仍需自己手动选。</p>
+            <p class="quick-random-note" id="random-help">不知道吃什么？点一下按当季配好一餐。</p>
           </div>
         </div>
       </section>
 
       <nav class="view-switch" aria-label="视图切换">
-        <button type="button" data-action="view" data-view="pool" aria-pressed="true">配餐选餐</button>
+        <button type="button" data-action="view" data-view="pool" aria-pressed="true">自由配餐</button>
         <button type="button" data-action="view" data-view="nhc" aria-pressed="false">卫健委食谱</button>
       </nav>
 
       <section class="nhc-view" data-role="nhc-view" aria-label="卫健委食谱">
         <div class="result-head">
           <h2>卫健委食谱</h2>
-          <p>按地区、季节、热量筛选一日食谱；默认华东、当前季节、1600kcal。</p>
+          <p>按地区、季节和全天热量，查看《成人肥胖食养指南》一日参考食谱。</p>
         </div>
         <div class="nhc-filters">
           <div><span class="nhc-filter-label">地区</span><div class="nhc-options" data-role="nhc-region"></div></div>
@@ -1585,7 +1807,7 @@
             <span class="step-number">1</span>
             <span class="step-title">
               <strong>选主食</strong>
-              <span class="step-summary" data-role="summary-carb">减脂者默认 0.5 个拳头</span>
+              <span class="step-summary" data-role="summary-carb">午餐约 1 拳，晚餐约半拳</span>
             </span>
             <span class="step-state" data-role="state-carb">未选</span>
           </button>
@@ -1612,15 +1834,15 @@
           <button type="button" class="step-toggle" data-action="toggle-step" data-target="fiber">
             <span class="step-number">3</span>
             <span class="step-title">
-              <strong>选蔬菜 / 高纤维</strong>
-              <span class="step-summary" data-role="summary-fiber">选 1-2 个，最好有绿叶菜或菌菇</span>
+              <strong>选蔬菜 / 菌藻</strong>
+              <span class="step-summary" data-role="summary-fiber">选 1–2 样，最好有绿叶菜或菌菇</span>
             </span>
             <span class="step-state" data-role="state-fiber">未选</span>
           </button>
           <div class="step-content">
             <div class="food-grid" data-role="fiber-grid"></div>
             <div class="step-footer">
-              <button type="button" class="text-button" data-action="finish-fiber">完成蔬菜选择</button>
+              <button type="button" class="text-button" data-action="finish-fiber">选好了，去选做法</button>
             </div>
           </div>
         </article>
@@ -1630,7 +1852,7 @@
             <span class="step-number">4</span>
             <span class="step-title">
               <strong>选做法模板</strong>
-              <span class="step-summary" data-role="summary-template">按当前食材只显示匹配模板</span>
+              <span class="step-summary" data-role="summary-template">按已选食材推荐做法</span>
             </span>
             <span class="step-state" data-role="state-template">未选</span>
           </button>
@@ -1645,7 +1867,7 @@
             <span class="step-number">+</span>
             <span class="step-title">
               <strong>可选加餐：水果 / 坚果</strong>
-              <span class="step-summary" data-role="summary-snack">不随正餐默认添加；按 1 拳水果 / 1 小把坚果限量</span>
+              <span class="step-summary" data-role="summary-snack">正餐外按需选，水果 1 拳 / 天，坚果约 10g / 天。</span>
             </span>
             <span class="step-state" data-role="state-snack">可选</span>
           </button>
@@ -1659,7 +1881,7 @@
         <section class="recipe-catalog" aria-labelledby="final-recipes-title">
           <div class="result-head">
             <h2 id="final-recipes-title">最终菜谱</h2>
-            <p>选完主食、蛋白、蔬菜和做法模板后，才生成一张和当前选择绑定的执行菜谱。</p>
+            <p>按你的选择生成一餐份量与做法。</p>
           </div>
           <div class="recipe-list" data-role="recipes" id="final-recipes"></div>
         </section>
@@ -1668,23 +1890,23 @@
       <aside class="result-panel" aria-label="组合分析与菜谱推荐">
         <div class="result-head">
           <h2>组合分析</h2>
-          <p data-role="season-note">时令会参与排序，但不强制排除家里已有食材。</p>
+          <p data-role="season-note">当季食材排在前面，家里现有的也能直接选。</p>
         </div>
 
         <div class="plate" aria-label="减脂餐盘">
           <div class="plate-box">
-            <strong>半盘蔬菜 / 高纤维</strong>
-            <em class="plate-portion">约 2 个拳头；中晚餐约 250g</em>
+            <strong>半盘蔬菜 / 菌藻</strong>
+            <em class="plate-portion">午晚每餐约 2 拳（生重约 250g）</em>
             <span data-role="plate-fiber">先选蔬菜 / 菌菇 / 海带类</span>
           </div>
           <div class="plate-box">
             <strong>四分之一盘蛋白</strong>
-            <em class="plate-portion">约 1 个掌心；午晚各一掌</em>
+            <em class="plate-portion">每餐约 1 掌心（鸡蛋 1–2 个）</em>
             <span data-role="plate-protein">选择蛋白</span>
           </div>
           <div class="plate-box">
             <strong>四分之一盘主食</strong>
-            <em class="plate-portion">约 0.5-1 个拳头；晚餐偏 0.5 拳</em>
+            <em class="plate-portion">午餐约 1 拳，晚餐约半拳</em>
             <span data-role="plate-carb">选择主食</span>
           </div>
         </div>
@@ -1692,8 +1914,8 @@
         <ul class="analysis-list" data-role="analysis"></ul>
       </aside>
 
-      <p class="source-note">食物交换份对照：蛋白优先鸡肉、瘦牛肉片、鱼类、明虾 / 河虾、鸡蛋、南 / 北豆腐；纯牛奶放早餐或加餐，不默认进午晚餐组合。主食优先玉米、燕麦、红薯、山药、南瓜、土豆，少选白面条、白馒头和包子。水果放加餐，不默认随正餐；低 GI 水果包括苹果、樱桃、草莓、柚子，按 1 拳 / 天；核桃仁按 1 小把 / 周或 10-15g 控量。12 小时夜间轻断食是可选习惯，不是强制医学建议。</p>
-      <p class="source-note">食谱与食材来自国家卫生健康委员会《成人肥胖食养指南（2024年版）》。项目开源在 <a href="https://github.com/Zenine/food-pool" rel="noopener noreferrer">GitHub / Zenine/food-pool</a>。本文只做日常执行参考，不能替代营养师建议。</p>
+      <p class="source-note">日常参考：午晚餐半盘蔬菜、四分之一盘蛋白（鱼虾禽蛋、豆制品和瘦肉）、四分之一盘粗粮薯类主食；少吃精白面食，牛奶和水果放早餐或加餐（水果约 1 拳 / 天，坚果约 10g / 天）。</p>
+      <p class="source-note">食谱与食材来自国家卫生健康委员会《成人肥胖食养指南（2024年版）》。项目开源在 <a href="https://github.com/Zenine/food-pool" rel="noopener noreferrer">GitHub / Zenine/food-pool</a>。本页只做日常执行参考，不能替代营养师建议。</p>
     </div>
   </main>
 
@@ -1823,35 +2045,35 @@
 
     const FOODS = {
       carbs: [
-        { id: "sweet-potato", name: "红薯", priority: "高", imageKey: "Sweet Potatoes", alt: "红薯", seasonal: ["autumn", "winter"], note: "拳头量起步，晚餐减半；适合蒸烤后分装。" },
-        { id: "purple-sweet-potato", name: "紫薯", priority: "高", imageKey: "Sweet Potatoes", alt: "紫薯", seasonal: ["autumn", "winter"], note: "拳头量起步，晚餐减半；饱腹感强，适合和清淡蛋白搭配。" },
-        { id: "quinoa", name: "藜麦", priority: "高", imageKey: "Quinoa", alt: "藜麦", seasonal: ["spring", "summer", "autumn", "winter"], note: "适合训练日午餐，口感轻。" },
-        { id: "oats", name: "燕麦", priority: "高", imageKey: "Oats", alt: "燕麦", seasonal: ["spring", "summer", "autumn", "winter"], note: "纯燕麦片 / 水煮 / 非速溶甜麦片；按减脂者半碗内起步。" },
-        { id: "brown-rice", name: "糙米", priority: "高", imageKey: "Brown Rice", alt: "糙米", seasonal: ["spring", "summer", "autumn", "winter"], note: "减脂者半份，家人可加量。" },
-        { id: "millet-rice", name: "小米 / 二米饭", priority: "高", imageKey: "Millet Rice", alt: "小米和二米饭", seasonal: ["spring", "summer", "autumn", "winter"], note: "家常替换项，减脂者半碗起步。" },
-        { id: "soba", name: "荞麦面", priority: "高", imageKey: "Brown Rice Noodle", alt: "荞麦面", seasonal: ["spring", "summer"], note: "荞麦面半份可以，尽量 100% 荞麦，少酱汁，不和米饭叠加；高活动量日再加。" },
+        { id: "sweet-potato", name: "红薯", priority: "高", imageKey: "Sweet Potatoes", alt: "红薯", seasonal: ["autumn", "winter"], note: "午餐约 1 拳、晚餐约半拳；优先蒸或煮，比烤红薯更稳血糖。" },
+        { id: "purple-sweet-potato", name: "紫薯", priority: "高", imageKey: "Sweet Potatoes", alt: "紫薯", seasonal: ["autumn", "winter"], note: "午餐约 1 拳、晚餐约半拳；饱腹感强，适合和清淡蛋白搭配。" },
+        { id: "quinoa", name: "藜麦", priority: "高", imageKey: "Quinoa", alt: "藜麦", seasonal: ["spring", "summer", "autumn", "winter"], note: "低 GI 全谷物，饱腹感好，午晚餐拌菜或焖饭都合适。" },
+        { id: "oats", name: "燕麦", priority: "高", imageKey: "Oats", alt: "燕麦", seasonal: ["spring", "summer", "autumn", "winter"], note: "纯燕麦片水煮（非速溶甜麦片），干重约 30–40g（煮好约半碗）。" },
+        { id: "brown-rice", name: "糙米", priority: "高", imageKey: "Brown Rice", alt: "糙米", seasonal: ["spring", "summer", "autumn", "winter"], note: "减脂者按餐盘拳头量，家人可加量。" },
+        { id: "millet-rice", name: "小米 / 二米饭", priority: "高", imageKey: "Millet Rice", alt: "小米和二米饭", seasonal: ["spring", "summer", "autumn", "winter"], note: "可替代白米饭。" },
+        { id: "soba", name: "荞麦面", priority: "高", imageKey: "Brown Rice Noodle", alt: "荞麦面", seasonal: ["spring", "summer", "autumn", "winter"], note: "选配料表以荞麦粉为主、少精白面粉的挂面，少酱拌或汤煮，不叠米饭。" },
         { id: "corn", name: "玉米", priority: "中", imageKey: "Sweetcorn", alt: "玉米", seasonal: ["summer", "autumn"], note: "半根左右，已经算主食，不叠米饭。" },
-        { id: "potato", name: "土豆", priority: "中", imageKey: "Potatoes", alt: "土豆", seasonal: ["spring", "autumn", "winter"], note: "蒸煮后放凉更稳，避免油炸。" },
+        { id: "potato", name: "土豆", priority: "中", imageKey: "Potatoes", alt: "土豆", seasonal: ["spring", "summer", "autumn", "winter"], note: "蒸煮后放凉更稳，避免油炸。" },
         { id: "taro", name: "芋头", priority: "中", imageKey: "Taro", alt: "芋头", seasonal: ["autumn", "winter"], note: "2-3 个小芋头内，优先蒸煮，不叠米饭。" },
         { id: "lotus-root", name: "莲藕", priority: "中", imageKey: "Lotus Root", alt: "莲藕", seasonal: ["autumn", "winter"], note: "淀粉类蔬菜，清炒或凉拌；按大半拳头，不叠米饭。" },
         { id: "yam", name: "山药", priority: "中", imageKey: "Potatoes", alt: "山药", seasonal: ["autumn", "winter"], note: "适合清蒸或汤菜。" },
-        { id: "pumpkin", name: "南瓜", priority: "中", imageKey: "Pumpkin", alt: "南瓜", seasonal: ["autumn", "winter"], note: "适量，升糖略快，不叠米饭。" },
-        { id: "black-rice", name: "黑米 / 紫米", priority: "中", imageKey: "Rice", alt: "黑米和紫米", seasonal: ["spring", "summer", "autumn", "winter"], note: "杂粮饭轮换项，减脂者半份。" }
+        { id: "pumpkin", name: "南瓜", priority: "中", imageKey: "Pumpkin", alt: "南瓜", seasonal: ["autumn", "winter"], note: "贝贝/板栗南瓜可替代主食（不叠米饭）；普通老南瓜水分多、热量低，可略放宽份量。" },
+        { id: "black-rice", name: "黑米 / 紫米", priority: "中", imageKey: "Rice", alt: "黑米和紫米", seasonal: ["spring", "summer", "autumn", "winter"], note: "可与糙米轮换，份量同其他主食。" }
       ],
       proteins: [
-        { id: "shrimp", name: "明虾 / 河虾", priority: "高", imageKey: "Prawns", alt: "明虾和河虾", seasonal: ["spring", "summer"], note: "白灼、番茄汤、少油煎都稳；食物交换份中属于优先蛋白。" },
-        { id: "fish", name: "鱼类（鲈鱼 / 草鱼）", priority: "高", imageKey: "White Fish", alt: "鲈鱼和草鱼", seasonal: ["spring", "summer", "autumn", "winter"], note: "清蒸、煎烤少油、菌菇汤；按食物交换份作为优先蛋白。" },
-        { id: "chicken", name: "去皮鸡肉", priority: "高", imageKey: "Chicken Breast", alt: "去皮鸡肉", seasonal: ["spring", "summer", "autumn", "winter"], note: "鸡胸或去皮鸡腿，少油。" },
-        { id: "chicken-leg", name: "去皮鸡腿", priority: "高", imageKey: "Chicken Leg", alt: "去皮鸡腿", seasonal: ["spring", "summer", "autumn", "winter"], note: "去皮少油，不等于带皮鸡腿；比鸡胸更好入口。" },
+        { id: "shrimp", name: "明虾 / 河虾", priority: "高", imageKey: "Prawns", alt: "明虾和河虾", seasonal: ["spring", "summer", "autumn", "winter"], note: "高蛋白低脂肪，白灼、煮汤或少油煎都稳。" },
+        { id: "fish", name: "鱼类（鲈鱼 / 草鱼）", priority: "高", imageKey: "White Fish", alt: "鲈鱼和草鱼", seasonal: ["spring", "summer", "autumn", "winter"], note: "优质低脂蛋白，适合清蒸、少油煎或炖菌菇汤。" },
+        { id: "chicken", name: "鸡胸肉", priority: "高", imageKey: "Chicken Breast", alt: "鸡胸肉", seasonal: ["spring", "summer", "autumn", "winter"], note: "脂肪极低，切片腌一下再快炒或水煮更嫩。" },
+        { id: "chicken-leg", name: "去皮鸡腿", priority: "高", imageKey: "Chicken Leg", alt: "去皮鸡腿", seasonal: ["spring", "summer", "autumn", "winter"], note: "去皮后脂肪低，比鸡胸肉更嫩、更好入口。" },
         { id: "egg", name: "鸡蛋", priority: "高", imageKey: "Eggs", alt: "鸡蛋", seasonal: ["spring", "summer", "autumn", "winter"], note: "适合和豆腐、绿叶菜组合。" },
         { id: "tofu", name: "南 / 北豆腐", priority: "高", imageKey: "Tofu", alt: "南豆腐和北豆腐", seasonal: ["spring", "summer", "autumn", "winter"], note: "番茄豆腐、海带豆腐汤很好用；北豆腐更扎实，南豆腐更嫩，均按豆制品蛋白估算。" },
         { id: "dried-tofu", name: "豆干", priority: "高", imageKey: "Tofu", alt: "豆干", seasonal: ["spring", "summer", "autumn", "winter"], note: "适合凉拌或少油炒蔬菜。" },
         { id: "tofu-skin", name: "豆皮 / 千张", priority: "高", imageKey: "Tofu Skin", alt: "豆皮和千张", seasonal: ["spring", "summer", "autumn", "winter"], note: "适合凉拌、汤菜或和绿叶菜同炒。" },
-        { id: "edamame", name: "毛豆", priority: "高", imageKey: "Green Beans", alt: "毛豆", seasonal: ["summer", "autumn"], note: "毛豆属于豆类蛋白，也有碳水；适合作为蛋白补充，不当纯瘦蛋白无限加。" },
+        { id: "edamame", name: "毛豆", priority: "高", imageKey: "Green Beans", alt: "毛豆", seasonal: ["summer", "autumn"], note: "鲜大豆类，蛋白高但也含少量植物油脂和碳水，按正常蛋白份量吃即可。" },
         { id: "lean-pork", name: "瘦猪肉", priority: "中", imageKey: "Pork", alt: "瘦猪肉", seasonal: ["spring", "summer", "autumn", "winter"], note: "里脊或瘦肉，不卤肉、不红烧糖汁。" },
-        { id: "lean-beef", name: "瘦牛肉片", priority: "中", imageKey: "Beef", alt: "瘦牛肉片", seasonal: ["autumn", "winter"], note: "食物交换份可用蛋白；频率控制在每周 1 次左右，避开肥牛和重油汤底。" },
-        { id: "skinless-duck", name: "去皮鸭肉", priority: "中", imageKey: "Duck Breast", alt: "去皮鸭肉", seasonal: ["autumn", "winter"], note: "鸭肉只选去皮瘦肉，清炖或少油煎，避开烤鸭皮和浓油鸭汤。" },
-        { id: "lean-lamb", name: "羊里脊 / 羊腿瘦肉", priority: "低频", imageKey: "Lamb", alt: "羊里脊和羊腿瘦肉", seasonal: ["autumn", "winter"], note: "低频变化项，白萝卜清炖后撇油，少油孜然也要控制量。" },
+        { id: "lean-beef", name: "瘦牛肉片", priority: "中", imageKey: "Beef", alt: "瘦牛肉片", seasonal: ["spring", "summer", "autumn", "winter"], note: "选牛腱、牛里脊等瘦肉，避开肥牛和重油汤底。" },
+        { id: "skinless-duck", name: "去皮鸭肉", priority: "中", imageKey: "Duck Breast", alt: "去皮鸭肉", seasonal: ["spring", "summer", "autumn", "winter"], note: "只选去皮瘦肉，清炖或少油煎，避开烤鸭皮和浓油鸭汤。" },
+        { id: "lean-lamb", name: "羊里脊 / 羊腿瘦肉", priority: "低频", imageKey: "Lamb", alt: "羊里脊和羊腿瘦肉", seasonal: ["autumn", "winter"], note: "偶尔换换口味，白萝卜清炖后撇油，少油孜然也要控制量。" },
         { id: "shellfish", name: "花甲 / 蛤蜊", priority: "中", imageKey: "Clams", alt: "花甲和蛤蜊", seasonal: ["spring", "summer"], note: "适合冬瓜汤、番茄汤、菌菇汤。" }
       ],
       fibers: [
@@ -1867,13 +2089,13 @@
         { id: "cabbage", name: "卷心菜", priority: "十字花科", imageKey: "Cabbage", alt: "卷心菜", seasonal: ["spring", "autumn", "winter"], note: "适合快炒，油要少。" },
         { id: "purple-cabbage", name: "紫甘蓝", priority: "十字花科", imageKey: "Red Cabbage", alt: "紫甘蓝", seasonal: ["spring", "summer", "autumn"], note: "适合凉拌，少沙拉酱。" },
         { id: "napa", name: "娃娃菜", priority: "十字花科", imageKey: "Chinese Cabbage", alt: "娃娃菜", seasonal: ["autumn", "winter"], note: "适合鱼汤、豆腐汤。" },
-        { id: "shiitake", name: "香菇", priority: "菌菇", imageKey: "Shiitake Mushrooms", alt: "香菇", seasonal: ["autumn", "winter"], note: "可给清淡菜增味。" },
+        { id: "shiitake", name: "香菇", priority: "菌菇", imageKey: "Shiitake Mushrooms", alt: "香菇", seasonal: ["spring", "summer", "autumn", "winter"], note: "可给清淡菜增味。" },
         { id: "mushroom", name: "口蘑", priority: "菌菇", imageKey: "Mushrooms", alt: "口蘑", seasonal: ["spring", "autumn", "winter"], note: "适合少油煎烤或汤。" },
         { id: "wood-ear", name: "木耳", priority: "菌菇", imageKey: "Wood Ear", alt: "木耳", seasonal: ["spring", "summer", "autumn", "winter"], note: "适合和芹菜、瘦肉、鸡蛋搭配。" },
         { id: "oyster-mushroom", name: "平菇", priority: "菌菇", imageKey: "Oyster Mushroom", alt: "平菇", seasonal: ["spring", "autumn", "winter"], note: "汤菜、快炒都很家常。" },
-        { id: "enoki", name: "金针菇", priority: "菌菇", imageKey: "Mushrooms", alt: "金针菇", seasonal: ["autumn", "winter"], note: "汤里加量很方便。" },
-        { id: "king-oyster", name: "杏鲍菇", priority: "菌菇", imageKey: "Oyster Mushrooms", alt: "杏鲍菇", seasonal: ["autumn", "winter"], note: "口感扎实，少油煎。" },
-        { id: "shimeji", name: "海鲜菇", priority: "菌菇", imageKey: "Mushrooms", alt: "海鲜菇", seasonal: ["autumn", "winter"], note: "适合和鱼虾贝类搭配。" },
+        { id: "enoki", name: "金针菇", priority: "菌菇", imageKey: "Mushrooms", alt: "金针菇", seasonal: ["spring", "summer", "autumn", "winter"], note: "汤里加量很方便。" },
+        { id: "king-oyster", name: "杏鲍菇", priority: "菌菇", imageKey: "Oyster Mushrooms", alt: "杏鲍菇", seasonal: ["spring", "summer", "autumn", "winter"], note: "口感扎实，少油煎。" },
+        { id: "shimeji", name: "海鲜菇", priority: "菌菇", imageKey: "Mushrooms", alt: "海鲜菇", seasonal: ["spring", "summer", "autumn", "winter"], note: "适合和鱼虾贝类搭配。" },
         { id: "cucumber", name: "黄瓜", priority: "低热量配菜", imageKey: "Cucumber", alt: "黄瓜", seasonal: ["summer"], note: "适合补一份清爽配菜。" },
         { id: "tomato", name: "番茄", priority: "低热量配菜", imageKey: "Tomatoes", alt: "番茄", seasonal: ["summer", "autumn"], note: "番茄汤底友好，少糖。" },
         { id: "celery", name: "芹菜", priority: "低热量配菜", imageKey: "Celery", alt: "芹菜", seasonal: ["spring", "autumn", "winter"], note: "适合瘦肉、豆干、木耳快炒。" },
@@ -1883,18 +2105,18 @@
         { id: "carrot", name: "胡萝卜", priority: "低热量配菜", imageKey: "Carrot", alt: "胡萝卜", seasonal: ["autumn", "winter"], note: "少量增加甜味和颜色，不用糖汁。" },
         { id: "bitter-melon", name: "苦瓜", priority: "低热量配菜", imageKey: "Bitter Melon", alt: "苦瓜", seasonal: ["summer"], note: "适合鸡蛋或瘦肉，先焯水减苦。" },
         { id: "loofah", name: "丝瓜", priority: "低热量配菜", imageKey: "Loofah", alt: "丝瓜", seasonal: ["summer"], note: "适合虾仁、鸡蛋汤。" },
-        { id: "celtuce", name: "莴笋", priority: "低热量配菜", imageKey: "Celtuce", alt: "莴笋", seasonal: ["spring", "summer"], note: "凉拌或快炒都清爽。" },
-        { id: "eggplant", name: "茄子少油", priority: "低热量配菜", imageKey: "Egg Plants", alt: "茄子", seasonal: ["summer", "autumn"], note: "容易吸油，优先蒸后拌。" },
+        { id: "celtuce", name: "莴笋", priority: "低热量配菜", imageKey: "Celtuce", alt: "莴笋", seasonal: ["spring", "autumn"], note: "凉拌或快炒都清爽。" },
+        { id: "eggplant", name: "茄子", priority: "低热量配菜", imageKey: "Egg Plants", alt: "茄子", seasonal: ["summer", "autumn"], note: "容易吸油，优先蒸熟后凉拌。" },
         { id: "pepper", name: "青椒 / 彩椒", priority: "低热量配菜", imageKey: "Pepper", alt: "彩椒", seasonal: ["summer", "autumn"], note: "适合牛肉、鸡肉、菌菇。" },
         { id: "kelp", name: "海带", priority: "海藻类", imageKey: "Cabbage", alt: "海带", seasonal: ["spring", "summer", "autumn", "winter"], note: "适合豆腐汤、鸡蛋汤。" },
         { id: "nori", name: "紫菜", priority: "海藻类", imageKey: "Cabbage", alt: "紫菜", seasonal: ["spring", "summer", "autumn", "winter"], note: "适合紫菜蛋花汤。" }
       ],
       snacks: [
-        { id: "apple", name: "苹果", priority: "水果 1 拳 / 天", imageKey: "Apple", alt: "苹果", seasonal: ["autumn", "winter"], note: "低 GI 加餐选项；半个到 1 个拳头内，不替代正餐蛋白和蔬菜。" },
-        { id: "cherry", name: "樱桃", priority: "水果 1 拳 / 天", imageKey: "Cherries", alt: "樱桃", seasonal: ["spring", "summer"], note: "低 GI 水果；按 1 拳总量，不和其他水果叠加。" },
+        { id: "apple", name: "苹果", priority: "水果 1 拳 / 天", imageKey: "Apple", alt: "苹果", seasonal: ["autumn", "winter"], note: "升糖慢，下午加餐半个到 1 个刚好。" },
+        { id: "cherry", name: "樱桃", priority: "水果 1 拳 / 天", imageKey: "Cherries", alt: "樱桃", seasonal: ["spring", "summer"], note: "低 GI 水果，全天所有水果合计控制在 1 拳左右（约 150–200g）。" },
         { id: "strawberry", name: "草莓", priority: "水果 1 拳 / 天", imageKey: "Strawberries", alt: "草莓", seasonal: ["spring"], note: "低 GI 水果；适合作为下午加餐，不加糖或炼乳。" },
         { id: "grapefruit", name: "柚子", priority: "水果 1 拳 / 天", imageKey: "Grapefruit", alt: "柚子", seasonal: ["autumn", "winter"], note: "低 GI 水果；如正在用药，先确认是否有葡萄柚 / 柚子相互作用风险。" },
-        { id: "walnut", name: "核桃仁", priority: "坚果 1 小把 / 周", imageKey: "Walnuts", alt: "核桃仁", seasonal: ["spring", "summer", "autumn", "winter"], note: "脂肪密度高；按 1 小把 / 周或 10-15g 控量，不随手抓。" }
+        { id: "walnut", name: "核桃仁", priority: "坚果约 10g / 天", imageKey: "Walnuts", alt: "核桃仁", seasonal: ["spring", "summer", "autumn", "winter"], note: "油脂含量高，每天约 10g（2–3 个核桃仁）就够。" }
       ]
     };
 
@@ -1925,7 +2147,7 @@
         tools: "汤锅",
         time: "15-25 分钟",
         keyPoint: "汤底先出味，蛋白最后下，绿叶菜最后 30-60 秒下。",
-        steps: ["姜、番茄、菌菇或海带先煮出汤底。", "放入主菜和耐煮蔬菜，煮到刚熟。", "最后加入绿叶菜或半份荞麦面，少盐收尾。"],
+        steps: ["姜、番茄、菌菇或海带先煮出汤底。", "放入主菜和耐煮蔬菜，煮到刚熟。", "如需加荞麦面，先另锅煮熟捞入汤中，最后下绿叶菜烫 30–60 秒，少盐收尾。"],
         fallback: "汤淡加醋、胡椒或番茄；汤咸加水和蔬菜稀释。"
       },
       {
@@ -1935,7 +2157,7 @@
         tools: "不粘锅 / 炒锅",
         time: "12-18 分钟",
         keyPoint: "蛋白刚变色就先盛出，蔬菜靠水汽炒熟，不反复补油。",
-        steps: ["锅热后少油，先把蛋白炒到刚熟并盛出。", "用锅内余油炒蔬菜，锅干时加一勺水。", "蛋白回锅合拌，关火后再调味。"],
+        steps: ["锅热后少油，先把蛋白炒到刚熟并盛出。", "用锅内余油炒蔬菜，锅干时加一勺水。", "蛋白回锅合拌，临出锅前加少许调料翻匀。"],
         fallback: "锅底发干加水，不加油；味道不够用醋、蒜和胡椒补。"
       },
       {
@@ -1962,11 +2184,11 @@
         id: "steam-pan",
         title: "蒸后拌模板",
         bestFor: "红薯、紫薯、玉米、鸡腿、茄子、平菇",
-        tools: "蒸锅 + 不粘锅",
+        tools: "蒸锅 + 拌碗",
         time: "20-30 分钟",
-        keyPoint: "主食先蒸熟定量，蛋白和蔬菜只用少油做香。",
-        steps: ["主食先蒸熟，减脂份量先分出来。", "蛋白少油煎或焖到熟透。", "蔬菜和菌菇补体积，最后合盘或拌汁。"],
-        fallback: "菜太干就加水焖，不加油；主食蒸多就留给家人或下一餐。"
+        keyPoint: "主食先蒸熟定量，蛋白和蔬菜蒸熟后再拌料汁，不用油。",
+        steps: ["主食先蒸熟，减脂份量先分出来。", "蛋白切块或切片，上锅蒸到熟透。", "蔬菜和菌菇蒸熟后，和蛋白一起拌醋、低钠酱油和蒜末。"],
+        fallback: "拌好偏干就加一勺蒸出的汤汁；主食蒸多就留给家人或下一餐。"
       }
     ];
 
@@ -2110,13 +2332,16 @@
     }
 
     function priorityClass(priority) {
-      if (priority === "中" || priority === "低热量配菜") return "priority-medium";
+      if (priority === "中") return "priority-medium";
       if (priority === "低频") return "priority-low";
       return "";
     }
 
     function seasonText(item) {
-      return item.seasonal.map((season) => SEASON_LABELS[season]).join(" / ");
+      const order = ["spring", "summer", "autumn", "winter"];
+      const seasons = order.filter((season) => item.seasonal.includes(season));
+      if (seasons.length === order.length) return "全年";
+      return seasons.map((season) => SEASON_LABELS[season].charAt(0)).join("");
     }
 
     function chipHtml(food) {
@@ -2144,7 +2369,7 @@
             <strong>${food.name}</strong>
             <span class="chip-row">${chipHtml(food)}</span>
           </span>
-          <span class="food-note">${food.note} ${seasonText(food)}</span>
+          <span class="food-note">${food.note.replace(/。$/, "")} · ${seasonText(food)}</span>
         </span>
       `;
       button.addEventListener("click", () => selectFood(food.id, group));
@@ -2254,16 +2479,16 @@
       document.querySelector('[data-role="state-protein"]').textContent = state.protein ? "已选" : "未选";
       document.querySelector('[data-role="state-fiber"]').textContent = state.fibers.length ? `已选 ${state.fibers.length}` : "未选";
       document.querySelector('[data-role="state-template"]').textContent = state.templateId ? "已选" : "未选";
-      document.querySelector('[data-role="summary-carb"]').textContent = state.carb ? byId[state.carb].name : "减脂者默认 0.5 个拳头";
+      document.querySelector('[data-role="summary-carb"]').textContent = state.carb ? byId[state.carb].name : "午餐约 1 拳，晚餐约半拳";
       document.querySelector('[data-role="summary-protein"]').textContent = state.protein ? byId[state.protein].name : "鱼虾鸡豆制品优先";
-      document.querySelector('[data-role="summary-fiber"]').textContent = state.fibers.length ? selectedNames(state.fibers) : "选 1-2 个，最好有绿叶菜或菌菇";
-      document.querySelector('[data-role="summary-template"]').textContent = state.templateId ? templateById[state.templateId].title : "按当前食材只显示匹配模板";
+      document.querySelector('[data-role="summary-fiber"]').textContent = state.fibers.length ? selectedNames(state.fibers) : "选 1–2 样，最好有绿叶菜或菌菇";
+      document.querySelector('[data-role="summary-template"]').textContent = state.templateId ? templateById[state.templateId].title : "按已选食材推荐做法";
 
       const snackStep = document.querySelector('[data-step="snack"]');
       snackStep.classList.toggle("is-open", state.openStep === "snack");
       snackStep.classList.toggle("is-complete", state.snacks.length > 0);
       document.querySelector('[data-role="state-snack"]').textContent = state.snacks.length ? `已选 ${state.snacks.length}` : "可选";
-      document.querySelector('[data-role="summary-snack"]').textContent = state.snacks.length ? selectedNames(state.snacks) : "不随正餐默认添加；按 1 拳水果 / 1 小把坚果限量";
+      document.querySelector('[data-role="summary-snack"]').textContent = state.snacks.length ? selectedNames(state.snacks) : "正餐外按需选，水果 1 拳 / 天，坚果约 10g / 天。";
     }
 
     function updateProgress() {
@@ -2287,6 +2512,8 @@
       }
     }
 
+    const STARCHY_CARBS = ["corn", "potato", "taro", "lotus-root", "pumpkin", "yam", "sweet-potato", "purple-sweet-potato"];
+
     function buildAnalysis() {
       const messages = [];
       const carb = byId[state.carb];
@@ -2295,59 +2522,45 @@
       const snacks = state.snacks.map((id) => byId[id]).filter(Boolean);
       const template = templateById[state.templateId];
       const season = activeSeason();
-      const seasonLabel = season === "all" ? "不限时令" : SEASON_LABELS[season];
+      const seasonLabel = season === "all" ? "全部时令" : SEASON_LABELS[season];
 
       if (!carb && !protein && fibers.length === 0 && snacks.length === 0) {
-        return [`当前按${seasonLabel}排序。先选主食、蛋白、1-2 个蔬菜，再选做法模板，下面才会生成最终菜谱。`];
+        return [`当前按${seasonLabel}排序，依次选好四步，或点上方“一键随机”。`];
       }
 
-      if (carb) {
-        const carbMessage = ["corn", "potato", "taro", "lotus-root", "pumpkin"].includes(carb.id)
-          ? `${carb.name}已经算主食，这餐不要再默认叠加米饭。`
-          : `${carb.name}可按减脂者 0.5 个拳头起步，训练日或活动多再提高。`;
-        messages.push(carbMessage);
-      } else {
-        messages.push("还缺一份低加工主食；减脂期不需要多，但完全不放容易晚些时候饿。");
+      if (!carb) {
+        messages.push("还缺主食：选一份粗粮或薯类主食，完全不放容易饿得早。");
+      } else if (STARCHY_CARBS.includes(carb.id)) {
+        messages.push(`${carb.name}已经算主食，这餐不再叠米饭。`);
       }
 
-      if (protein) {
-        if (protein.id === "lean-beef") {
-          messages.push("瘦牛肉建议作为每周 1 次左右的变化项，这餐调味保持少油少糖。");
-        } else if (protein.id === "skinless-duck") {
-          messages.push("去皮鸭肉适合作为秋冬变化项；只吃瘦肉，先去皮去可见脂肪，汤菜记得撇油。");
-        } else if (protein.id === "lean-lamb") {
-          messages.push("羊肉属于低频变化项；选羊里脊或羊腿瘦肉，优先清炖撇油或少油快炒。");
-        } else {
-          messages.push(`${protein.name}适合作为这餐蛋白主轴，优先清蒸、白灼、汤煮、凉拌、少油快炒。`);
-        }
-      } else {
-        messages.push("还缺一份优质蛋白；优先鱼、虾、去皮鸡肉、豆腐或鸡蛋。");
+      if (!protein) {
+        messages.push("还缺蛋白：优先鱼、虾、鸡肉、豆腐或鸡蛋。");
+      } else if (protein.id === "lean-beef") {
+        messages.push("瘦牛肉高蛋白且低脂，注意避开肥牛和重油重糖做法。");
+      } else if (protein.id === "skinless-duck") {
+        messages.push("鸭肉选去皮瘦肉，清炖后记得撇去表面浮油。");
+      } else if (protein.id === "lean-lamb") {
+        messages.push("羊肉偶尔换换口味；选羊里脊或羊腿瘦肉，清炖撇油或少油快炒。");
       }
 
       if (fibers.length === 0) {
-        messages.push("还缺蔬菜 / 高纤维配菜；这餐至少补到 2 个拳头。");
+        messages.push("还缺蔬菜：这餐至少补到 2 拳。");
       } else if (fibers.length === 1) {
-        messages.push(`${fibers[0].name}可以作为半盘基础；若方便，再加一份菌菇、绿叶菜或海藻类。`);
-      } else {
-        messages.push(`${selectedNames(state.fibers)}覆盖了蔬菜体积，适合把减脂餐盘的半盘做足。`);
+        messages.push(`${fibers[0].name}可以打底；方便的话再加一份菌菇、绿叶菜或海藻，够撑起半盘蔬菜。`);
       }
 
-      if (template) {
-        messages.push(`做法模板：${template.title}。最终菜谱会只使用当前选中的食材生成。`);
-      } else {
-        messages.push("还缺最后一步做法模板；选完模板后再生成最终菜谱。");
+      if (!template) {
+        messages.push("还缺最后一步：选一个做法。");
       }
 
       if (snacks.length) {
-        messages.push(`可选加餐：${selectedNames(state.snacks)}。水果合计按 1 拳 / 天；核桃仁按 1 小把 / 周或 10-15g 控量。`);
-      } else {
-        messages.push("可选加餐不随正餐默认添加；需要时再选苹果、樱桃、草莓、柚子或少量核桃仁。");
+        messages.push(`加餐：${selectedNames(state.snacks)}。`);
       }
 
-      messages.push("吃饭顺序：蔬菜→蛋白/肉→主食。");
-      messages.push("主食吃硬不吃软、放凉一点更稳；晚餐七八分饱，主食减量。");
-      messages.push("禁忌包括勾芡、糖醋、红烧糖汁、蜜汁、照烧甜酱、重油卤肉、软烂粥；推荐清蒸、白灼、汤煮、凉拌、少油快炒。");
-      messages.push(`时令偏好：${seasonLabel}。时令食材会加分，但家里已有的非时令食材也可以用。`);
+      messages.push("进餐顺序：先吃蔬菜，再吃蛋白，最后吃主食。");
+      messages.push("调味少糖、少勾芡，做法选清蒸、白灼、汤煮、凉拌、少油快炒或蒸后拌。");
+      messages.push("主食尽量粒粒分明，少喝熬烂的白粥；晚餐七八分饱。");
       return messages;
     }
 
@@ -2364,8 +2577,9 @@
       document.querySelector('[data-role="plate-fiber"]').textContent = state.fibers.length ? selectedNames(state.fibers) : "先选蔬菜 / 菌菇 / 海带类";
 
       const season = activeSeason();
-      const label = season === "all" ? "不限时令" : SEASON_LABELS[season];
-      document.querySelector('[data-role="season-note"]').textContent = `当前：${label}。选完四步后，最终菜谱只绑定你已选的食材。`;
+      document.querySelector('[data-role="season-note"]').textContent = season === "all"
+        ? "当前显示全部时令，家里现有的食材都能直接选。"
+        : `当前按${SEASON_LABELS[season]}排序：当季食材排在前面，家里现有的也能直接选。`;
     }
 
     function selectedFoodObjects() {
@@ -2384,7 +2598,7 @@
     function templateMatch(template) {
       const { carb, protein, fibers } = selectedFoodObjects();
       if (!carb || !protein || fibers.length === 0) {
-        return { score: 0, matchReason: "先选完主食、蛋白和蔬菜后显示匹配模板" };
+        return { score: 0, matchReason: "" };
       }
 
       const rules = TEMPLATE_MATCH_RULES[template.id] || { proteins: [], carbs: [], fibers: [] };
@@ -2447,7 +2661,9 @@
           score: fibers.filter((food) => rules.fibers.includes(food.id)).length
         }))
         .filter((item) => item.score > 0)
-        .sort((a, b) => b.score - a.score || a.index - b.index);
+        .sort((a, b) => b.score - a.score
+          || Number(b.templateId === fallbackTemplate.id) - Number(a.templateId === fallbackTemplate.id)
+          || a.index - b.index);
       return ranked[0]?.templateId || fallbackTemplate.id;
     }
 
@@ -2460,68 +2676,95 @@
       return `${dishVerbForTemplate(bestFiberTemplateId(fibers, template))}${fiberNames}`;
     }
 
-    function proteinStepForTemplate(template, protein) {
+    const SEASONING = "低钠酱油、蒜或胡椒";
+
+    function proteinStepForTemplate(template, protein, sameAsFiber) {
+      const p = protein.name;
       const steps = {
-        blanch: `${protein.name}按白灼处理：水开后下锅，刚变色或刚断生就捞出沥水。`,
-        soup: `${protein.name}按汤煮处理：汤底先出味，再下蛋白煮到刚熟。`,
-        "stir-fry": `${protein.name}按少油快炒处理：切薄后快炒到刚熟，先盛出避免变老。`,
-        steam: `${protein.name}按清蒸处理：水开后上锅，蒸到中心完全熟透。`,
-        "cold-mix": `${protein.name}需要熟吃则先焯熟或煎定型，再切块拌入。`,
-        "steam-pan": `${protein.name}少油煎或加水焖到熟透，锅干就补水汽不补油。`
+        blanch: `水开后下${p}，刚变色就捞出沥水，用醋、${SEASONING}调味。`,
+        soup: `姜、番茄、菌菇或海带先煮出汤底，再下${p}煮到刚熟。`,
+        "stir-fry": sameAsFiber
+          ? `${p}切薄，锅热后少油快炒到刚熟，先盛出。`
+          : `${p}切薄，锅热后少油快炒到刚熟，临出锅前加少许${SEASONING}翻匀，盛出。`,
+        steam: `水开后把${p}上锅，蒸到中心完全熟透，出锅后加少量低钠酱油或醋。`,
+        "cold-mix": `${p}提前煮熟或焯熟，放凉后切好拌入。`,
+        "steam-pan": `${p}切块或切片，上锅蒸到熟透。`
       };
-      return steps[template.id] || `${protein.name}按${template.title}处理到刚熟。`;
+      return steps[template.id] || `${p}做到刚熟。`;
     }
 
-    function fiberStepForTemplate(templateId, fibers) {
-      const fiberNames = fibers.map((food) => food.name).join("、");
+    function fiberStepForTemplate(templateId, fibers, protein, sameAsProtein) {
+      const f = fibers.map((food) => food.name).join("、");
+      const p = protein.name;
       const steps = {
-        blanch: `${fiberNames}按白灼处理：耐煮的先下，变亮断生后捞出调味。`,
-        soup: `${fiberNames}按汤煮处理：耐煮的先下，绿叶菜最后 30-60 秒下。`,
-        "stir-fry": `${fiberNames}按少油快炒处理：用锅内余油和一勺水汽炒熟。`,
-        steam: `${fiberNames}按清蒸处理：切到厚薄接近，蒸熟后再清淡调味。`,
-        "cold-mix": `${fiberNames}按凉拌处理：能生吃的切丝或切片，需要熟吃的先焯熟，拌醋、低钠酱油和胡椒。`,
-        "steam-pan": `${fiberNames}按蒸后拌处理：先蒸软或焖软，再用清淡料汁拌匀。`
+        blanch: `水开后下${f}，耐煮的先下，颜色变亮就捞出，用醋或低钠酱油调味。`,
+        soup: sameAsProtein
+          ? `${f}下到同一锅汤里，耐煮的先下，绿叶菜最后 30–60 秒下，少盐收尾。`
+          : `${f}煮成一小锅清汤，耐煮的先下，绿叶菜最后 30–60 秒下，少盐收尾。`,
+        "stir-fry": sameAsProtein
+          ? `用锅内余油加一勺水汽炒熟${f}，倒回${p}，临出锅前加少许${SEASONING}翻匀。`
+          : `锅热后少油，加一勺水汽炒熟${f}，临出锅前加少许${SEASONING}翻匀。`,
+        steam: `${f}切到厚薄接近，上锅蒸熟后再清淡调味。`,
+        "cold-mix": `${f}能生吃的切丝或切片，需要熟吃的先焯熟，用醋、低钠酱油和胡椒拌匀。`,
+        "steam-pan": sameAsProtein
+          ? `${f}蒸熟后，和${p}一起拌醋、低钠酱油和蒜末。`
+          : `${f}蒸熟后拌醋、低钠酱油和蒜末。`
       };
-      return steps[templateId] || `${fiberNames}单独做成清淡配菜。`;
+      return steps[templateId] || `${f}做成清淡配菜。`;
+    }
+
+    function carbStep(template, carb) {
+      if (template.id === "soup" && carb.id === "soba") {
+        return `${carb.name}另锅煮熟，按午餐 1 拳、晚餐半拳捞入汤中，家人另加。`;
+      }
+      return `${carb.name}按午餐 1 拳、晚餐半拳备好，家人另加。`;
     }
 
     function buildFinalSteps(template, carb, protein, fibers) {
       const fiberTemplateId = bestFiberTemplateId(fibers, template);
+      const same = fiberTemplateId === template.id;
+      const plating = same
+        ? `${protein.name}和${fibers.map((food) => food.name).join("、")}一起装盘，${carb.name}单独盛一碗。`
+        : `${proteinDishTitle(template, protein)}和${fiberDishTitle(template, fibers)}分别装盘，${carb.name}单独盛一碗。`;
       return [
-        `${carb.name}先按减脂者半份备好，家人主食另加。`,
-        proteinStepForTemplate(template, protein),
-        fiberStepForTemplate(fiberTemplateId, fibers),
-        `最后按“${proteinDishTitle(template, protein)} + ${fiberDishTitle(template, fibers)} + ${carb.name}”分盘。`
+        carbStep(template, carb),
+        proteinStepForTemplate(template, protein, same),
+        fiberStepForTemplate(fiberTemplateId, fibers, protein, same),
+        plating
       ];
     }
 
     function buildFinalRecipe() {
       const { carb, protein, fibers, template } = selectedFoodObjects();
       const fiberNames = fibers.map((food) => food.name).join("、");
+      const fiberTemplateId = bestFiberTemplateId(fibers, template);
+      const same = fiberTemplateId === template.id;
       const proteinDish = proteinDishTitle(template, protein);
       const fiberDish = fiberDishTitle(template, fibers);
       const dishGroups = [proteinDish, fiberDish, carb.name];
+      const menu = same
+        ? `${dishVerbForTemplate(template.id)}：${protein.name} + ${fiberNames}（配${carb.name}）`
+        : dishGroups.join(" + ");
+      const proteinPortion = protein.id === "egg" ? "鸡蛋 1–2 个" : `${protein.name}约 1 个掌心`;
       return {
         id: "selected-final-recipe",
-        title: dishGroups.join(" + "),
-        menuTitle: dishGroups.join(" + "),
+        title: menu,
+        menuTitle: menu,
         dishGroups,
         imageFoods: [protein.id, ...fibers.map((food) => food.id), carb.id],
         imageAlt: `${protein.name}、${fiberNames}和${carb.name}食材组合图`,
         seasonal: [...new Set([carb, protein, ...fibers].flatMap((food) => food.seasonal))],
-        tags: ["当前选择", template.title, "照着做"],
-        scoreLabel: "已生成",
         templateId: template.id,
         tools: template.tools.split(" / "),
         time: template.time,
         difficulty: "简单",
         ingredients: [carb.name, protein.name, ...fibers.map((food) => food.name), "姜蒜可选", "醋 / 低钠酱油 / 胡椒"],
-        portionNote: `减脂者：${carb.name}按 0.5-1 个拳头起步，晚餐偏 0.5 拳；${protein.name}约 1 个掌心；${fiberNames}补到约 2 个拳头 / 半盘以上。`,
-        familyPortionNote: `家人：${carb.name}加到正常主食量，${protein.name}和蔬菜按人数放大。`,
-        keyJudgement: `${template.keyPoint}；${fiberDish}单独按对应做法处理，不和${protein.name}糊成一锅。`,
+        portionNote: `${carb.name}午餐约 1 拳、晚餐约半拳；${proteinPortion}；${fiberNames}补到约 2 拳 / 半盘以上。`,
+        familyPortionNote: `${carb.name}加到正常主食量，${protein.name}和蔬菜按人数放大。`,
+        keyJudgement: same
+          ? template.keyPoint
+          : `${template.keyPoint}蔬菜另按${dishVerbForTemplate(fiberTemplateId)}处理，口感更清爽。`,
         fallback: template.fallback,
-        why: `这张菜谱由当前选择生成：主食是${carb.name}，蛋白菜式是${proteinDish}，蔬菜菜式是${fiberDish}，做法模板是${template.title}。`,
-        lowOilAdaptation: `${proteinDish}套用${template.title}；${fiberDish}按蔬菜自己的低油做法处理，锅干优先加水汽、醋或胡椒，不补重油重酱。`,
         steps: buildFinalSteps(template, carb, protein, fibers)
       };
     }
@@ -2551,17 +2794,15 @@
     }
 
     function recipeExecutionHtml(recipe) {
-      const template = templateById[recipe.templateId];
       const meta = [
         ["工具", recipe.tools.join(" / ")],
         ["耗时", recipe.time],
-        ["难度", recipe.difficulty],
-        ["模板", template?.title || "家常模板"]
+        ["难度", recipe.difficulty]
       ];
 
       return `
-        <div class="recipe-execution" aria-label="执行卡">
-          <span class="recipe-label">执行卡</span>
+        <div class="recipe-execution" aria-label="做菜要点">
+          <span class="recipe-label">做菜要点</span>
           <div class="execution-grid">
             ${meta.map(([label, value]) => `
               <div class="execution-item">
@@ -2571,15 +2812,15 @@
             `).join("")}
           </div>
           <div class="recipe-block">
+            <span class="recipe-label">少油要点</span>
+            <p>${recipe.keyJudgement}</p>
+          </div>
+          <div class="recipe-block">
             <span class="recipe-label">家人加量</span>
             <p>${recipe.familyPortionNote}</p>
           </div>
           <div class="recipe-block">
-            <span class="recipe-label">关键判断</span>
-            <p>${recipe.keyJudgement}</p>
-          </div>
-          <div class="recipe-block">
-            <span class="recipe-label">失败兜底</span>
+            <span class="recipe-label">翻车补救</span>
             <p>${recipe.fallback}</p>
           </div>
         </div>
@@ -2592,13 +2833,13 @@
       return `
         <figure class="recipe-method">
           <img src="assets/methods/${template.id}.webp" alt="${template.title}做法示意" loading="lazy" onerror="this.parentElement.remove();">
-          <figcaption><strong>做法示意 · ${template.title}</strong>${template.keyPoint}</figcaption>
+          <figcaption><strong>做法示意</strong>${template.title}</figcaption>
         </figure>
       `;
     }
 
     function renderRecipeCard(recipe) {
-      const seasonChip = isSeasonal(recipe) ? `<span class="chip seasonal">时令</span>` : "";
+      const seasonChip = isSeasonal(recipe) ? `<div class="chip-row"><span class="chip seasonal">时令</span></div>` : "";
       const card = document.createElement("article");
       card.className = "recipe-card";
       card.innerHTML = `
@@ -2606,9 +2847,8 @@
         <div class="recipe-body">
           <div class="recipe-title-row">
             <h3>${menuTitle(recipe)}</h3>
-            <span class="score">${recipe.scoreLabel || `${recipe.score} 分`}</span>
           </div>
-          <div class="chip-row">${seasonChip}${recipe.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}</div>
+          ${seasonChip}
           ${recipeMethodHtml(recipe)}
           ${recipeExecutionHtml(recipe)}
           <div class="recipe-block">
@@ -2616,20 +2856,12 @@
             <span class="recipe-ingredients">${recipe.ingredients.join("、")}</span>
           </div>
           <div class="recipe-block">
-            <span class="recipe-label">适配原因</span>
-            <p>${recipe.why}</p>
-          </div>
-          <div class="recipe-block">
             <span class="recipe-label">减脂份量</span>
             <p>${recipe.portionNote}</p>
           </div>
           <div class="recipe-block">
-            <span class="recipe-label">少油改法</span>
-            <p>${recipe.lowOilAdaptation}</p>
-          </div>
-          <div class="recipe-block">
-            <span class="recipe-label">2-4 步做法</span>
-            <ol>${recipe.steps.slice(0, 4).map((step) => `<li>${step}</li>`).join("")}</ol>
+            <span class="recipe-label">做法步骤</span>
+            <ol>${recipe.steps.map((step) => `<li>${step}</li>`).join("")}</ol>
           </div>
         </div>
       `;
@@ -2651,9 +2883,9 @@
         </div>
         ${template.matchReason ? `<p class="template-match"><strong>为什么：</strong>${template.matchReason}</p>` : ""}
         <p><strong>适合：</strong>${template.bestFor}</p>
-        <p><strong>关键判断：</strong>${template.keyPoint}</p>
+        <p><strong>要点：</strong>${template.keyPoint}</p>
         <ol>${template.steps.map((step) => `<li>${step}</li>`).join("")}</ol>
-        <p><strong>失败兜底：</strong>${template.fallback}</p>
+        <p><strong>翻车补救：</strong>${template.fallback}</p>
       `;
       card.addEventListener("click", () => selectTemplate(template.id));
       return card;
@@ -2666,7 +2898,7 @@
       if (!templates.length) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "先选完主食、蛋白和蔬菜，这里只显示匹配当前食材的做法模板。";
+        empty.textContent = "选好主食、蛋白和蔬菜后，这里列出合适的做法。";
         container.replaceChildren(empty);
         return;
       }
@@ -2680,7 +2912,7 @@
       if (!canBuildFinalRecipe()) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "先选完主食、蛋白、蔬菜和做法模板，再生成最终菜谱。";
+        empty.textContent = "在上方选好主食、蛋白、蔬菜和做法，这里就会生成菜谱。";
         container.replaceChildren(empty);
         return;
       }
@@ -2743,7 +2975,7 @@
       return `
         <article class="nhc-card">
           <header class="nhc-card-head">
-            <h3>${escapeHtml(recipe.region)}·${SEASON_LABELS[recipe.season]}·${recipe.kcal}kcal 一日食谱</h3>
+            <h3>${escapeHtml(recipe.region)}·${SEASON_LABELS[recipe.season]}·${recipe.kcal} 千卡一日食谱</h3>
             <span class="chip source">${escapeHtml(NHC.source.label)}</span>
           </header>
           ${meals}
@@ -2769,13 +3001,13 @@
       };
       fill("nhc-region", "region", NHC_REGIONS.map((region) => [region, region]));
       fill("nhc-season", "season", NHC_SEASON_KEYS.map((season) => [season, SEASON_LABELS[season]]));
-      fill("nhc-kcal", "kcal", NHC_KCALS.map((kcal) => [kcal, `${kcal}kcal`]));
+      fill("nhc-kcal", "kcal", NHC_KCALS.map((kcal) => [kcal, `${kcal} 千卡`]));
       const recipes = filteredNhcRecipes(nhcState);
       document.querySelector('[data-role="nhc-recipes"]').innerHTML = recipes.length
         ? recipes.map(nhcRecipeHtml).join("")
         : "<p>没有符合条件的食谱。</p>";
       document.querySelector('[data-role="nhc-source"]').innerHTML =
-        `食谱出自国家卫健委发布的指南（2024 年版）附录 3 一日食谱示例，已按本页食材池去掉药食同源材料。<a href="${escapeHtml(NHC.source.url)}" rel="noopener noreferrer">查看原文 PDF</a>`;
+        `食谱出自国家卫健委《成人肥胖食养指南（2024年版）》附录 3 一日食谱示例。<a href="${escapeHtml(NHC.source.url)}" rel="noopener noreferrer">查看原文 PDF</a>`;
     }
 
     function setView(view) {
