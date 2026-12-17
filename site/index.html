@@ -779,7 +779,7 @@
 
     .recipe-combo-image {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(var(--combo-count, 3), minmax(0, 1fr));
       height: 128px;
       border-bottom: 1px solid var(--line);
       background: #f6f8f3;
@@ -1159,7 +1159,7 @@
       }
 
       .recipe-combo-image {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(var(--combo-count, 3), minmax(0, 1fr));
         height: 96px;
       }
 
@@ -2502,13 +2502,14 @@
       const ids = recipe.imageFoods?.length
         ? recipe.imageFoods
         : [recipe.proteins[0], recipe.fibers[0], recipe.carbs[0]].filter(Boolean);
-      return ids.slice(0, 3).map((id) => byId[id]).filter(Boolean);
+      return ids.map((id) => byId[id]).filter(Boolean);
     }
 
     function recipeComboImageHtml(recipe) {
+      const foods = recipeImageFoods(recipe);
       return `
-        <div class="recipe-combo-image" role="img" aria-label="${recipe.imageAlt}">
-          ${recipeImageFoods(recipe).map((food) => `
+        <div class="recipe-combo-image" style="--combo-count: ${foods.length}" role="img" aria-label="${recipe.imageAlt}">
+          ${foods.map((food) => `
             <img src="${foodImage(food)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackImage;">
           `).join("")}
         </div>

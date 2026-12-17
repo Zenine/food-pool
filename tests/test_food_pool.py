@@ -526,10 +526,7 @@ def test_food_pool_mobile_recipe_cards_stack_cleanly() -> None:
             break
     block = html[start : pos + 1]
     assert re.search(r"\.recipe-card\s*{\s*grid-template-columns:\s*1fr;", block)
-    assert re.search(
-        r"\.recipe-combo-image\s*{[\s\S]*?grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);",
-        block,
-    )
+    assert re.search(r"\.recipe-combo-image\s*{[\s\S]*?grid-template-columns:\s*repeat\(var\(--combo-count", block)
 
 
 def test_food_pool_plate_shows_hand_portion_guidance() -> None:
@@ -946,3 +943,18 @@ def test_beautify_contrast_check_runs_in_verify() -> None:
         ["python3", str(ROOT / "scripts" / "check_contrast.py")], capture_output=True, text=True
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
+
+
+def test_recipe_combo_image_shows_every_selected_food() -> None:
+    result = run_food_pool_probe(
+        """
+(() => {
+  const recipe = { imageFoods: ["shrimp", "spinach", "broccoli", "shiitake", "brown-rice"], imageAlt: "x" };
+  const html = recipeComboImageHtml(recipe);
+  return { count: recipeImageFoods(recipe).length, imgs: (html.match(/<img /g) || []).length, html };
+})()
+"""
+    )
+    assert result["count"] == 5
+    assert result["imgs"] == 5
+    assert "--combo-count: 5" in result["html"]
