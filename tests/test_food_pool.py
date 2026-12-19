@@ -941,11 +941,12 @@ def test_recipe_card_shows_cooking_method_illustration() -> None:
 (() => COOKING_TEMPLATES.map((t) => ({ id: t.id, html: recipeMethodHtml({ templateId: t.id }) })))()
 """
     )
-    assert len(result) == 6
+    assert len(result) == 7
     for item in result:
-        assert f'src="assets/methods/{item["id"]}.webp"' in item["html"]
+        image = "soup" if item["id"] == "stew" else item["id"]  # 焖炖与汤煮共用砂锅图
+        assert f'src="assets/methods/{image}.webp"' in item["html"]
         assert "做法示意" in item["html"]
-        assert (SITE_ROOT / "assets" / "methods" / f'{item["id"]}.webp').is_file()
+        assert (SITE_ROOT / "assets" / "methods" / f"{image}.webp").is_file()
     html = FOOD_POOL_PAGE.read_text(encoding="utf-8")
     assert "${recipeMethodHtml(recipe)}" in html
     assert "成品菜谱示意图" not in html
@@ -1098,3 +1099,235 @@ def test_round2_visual_rules() -> None:
     assert ".step-toggle:hover" in hover and "button.template-card:hover" in hover
     assert re.search(r'\[data-step="snack"\]:not\(\.is-complete\)\s*\{[^}]*border-style:\s*dashed', top)
     assert "white-space: nowrap" in (rule_body(top, ".source-note a") or "")
+
+
+# ---- 做法要和食材对得上，该煮透的写明煮透（2026-12-19 审阅第 2 条） ----
+
+# 直接喝或直接吃，不当主料做菜
+NO_DISH_PROTEINS = {"牛奶", "豆浆", "酸奶"}
+
+# 在页面脚本里跑的公用函数：选好食材后列出每个推荐做法及其菜谱
+COMBO_HELPERS = """
+const pick = (carb, protein, fibers) => {
+  state.carb = carb; state.protein = protein; state.fibers = fibers; state.templateId = null;
+  return recommendedTemplates();
+};
+const recipeWith = (templateId) => { state.templateId = templateId; return buildFinalRecipe(); };
+const idOf = (name) => allFoods.find((food) => food.name === name).id;
+const minutes = (text) => [...text.matchAll(/(\\d+)(?:[–-](\\d+))? 分钟/g)].map((m) => [Number(m[1]), Number(m[2] || m[1])]);
+const firstMinute = (text) => (minutes(text)[0] || [0])[0];
+const bad = [];
+const report = (...parts) => { if (bad.length < 20) bad.push(parts.join(" | ")); };
+let checked = 0;
+"""
+
+
+def test_every_meal_food_has_a_suitable_method() -> None:
+    result = run_food_pool_probe(
+        """
+const inRules = (group, id) => Object.values(TEMPLATE_MATCH_RULES).some((rules) => rules[group].includes(id));
+({
+  proteins: FOODS.proteins.filter((food) => !inRules("proteins", food.id)).map((food) => food.name),
+  fibers: FOODS.fibers.filter((food) => !inRules("fibers", food.id)).map((food) => food.name),
+  carbs: FOODS.carbs.filter((food) => !inRules("carbs", food.id)
+    && !/[煮蒸]/.test(carbStep(templateById.blanch, food))).map((food) => food.name),
+  blankKeys: [PROTEIN_METHODS, FIBER_COOK_THROUGH, CARB_PREP].filter((table) => "undefined" in table).length,
+  unknown: Object.entries(TEMPLATE_MATCH_RULES).flatMap(([id, rules]) =>
+    [...rules.proteins, ...rules.carbs, ...rules.fibers].filter((foodId) => !byId[foodId] || !templateById[id]))
+});
+"""
+    )
+    assert set(result["proteins"]) == NO_DISH_PROTEINS, "除了直接喝的奶和豆浆，每种蛋白都要有做法"
+    assert result["fibers"] == [], "每种蔬菜都要有做法"
+    assert result["carbs"] == [], "每种主食都要有做法"
+    assert result["blankKeys"] == 0, "步骤表里的食材名字要能查到编号"
+    assert result["unknown"] == [], "规则表里不能有不存在的食材或做法"
+
+
+def test_no_combo_falls_back_to_default_blanch() -> None:
+    result = run_food_pool_probe(
+        COMBO_HELPERS
+        + """
+const empty = new Set();
+for (const carb of FOODS.carbs) for (const protein of FOODS.proteins) for (const fiber of FOODS.fibers) {
+  checked += 1;
+  const templates = pick(carb.id, protein.id, [fiber.id]);
+  if (!templates.length) { empty.add(protein.name); continue; }
+  for (const template of templates) {
+    if (!(template.score > 0) || template.matchReason.includes("兜底")) {
+      report(carb.name, protein.name, fiber.name, template.title);
+    }
+  }
+}
+({ checked, bad, empty: [...empty] });
+"""
+    )
+    assert result["checked"] == 24 * 22 * 45
+    assert result["bad"] == [], "不能靠默认做法兜底"
+    assert set(result["empty"]) == NO_DISH_PROTEINS, "只有不能做菜的蛋白才没有做法"
+
+
+def test_bone_in_meat_and_poultry_only_use_thorough_methods() -> None:
+    result = run_food_pool_probe(
+        COMBO_HELPERS
+        + """
+const minTime = { "猪排骨": 60, "去皮鸭肉": 30, "去皮鸡腿": 25, "鸡胸肉": 20 };
+const pairs = FOODS.fibers.flatMap((a, i) => [[a.id], ...FOODS.fibers.slice(i + 1).map((b) => [a.id, b.id])]);
+for (const [name, least] of Object.entries(minTime)) for (const fibers of pairs) {
+  for (const template of pick("brown-rice", idOf(name), fibers)) {
+    checked += 1;
+    const recipe = recipeWith(template.id);
+    const tag = `${recipe.menuTitle} | ${template.id}`;
+    if (!["stew", "soup", "steam", "steam-pan"].includes(template.id)) report("做法不对", tag);
+    if (!recipe.steps[1].includes("完全熟透") || !minutes(recipe.steps[1]).length) report("没写熟透和时间", tag, recipe.steps[1]);
+    if (/刚变色|刚熟|切薄|快炒|凉拌|焯/.test(recipe.steps[1] + recipe.dishGroups[0])) report("短时做法", tag, recipe.steps[1]);
+    if (firstMinute(recipe.time) < least) report("耗时太短", tag, recipe.time);
+    const card = [template.keyPoint, ...template.steps].join(" ");
+    if (/刚变色|刚熟|切薄/.test(card) || template.time !== recipe.time) report("做法卡和菜谱对不上", tag, card);
+  }
+}
+({ checked, bad });
+"""
+    )
+    assert result["checked"] > 4 * 1035
+    assert result["bad"] == []
+
+
+def test_foods_that_must_be_cooked_through_say_so() -> None:
+    result = run_food_pool_probe(
+        COMBO_HELPERS
+        + """
+const beans = ["四季豆", "豆角"].map(idOf);
+const careful = ["四季豆", "豆角", "荷兰豆", "黄豆芽", "冬笋", "香菇", "口蘑", "木耳", "平菇", "金针菇", "杏鲍菇", "海鲜菇"].map(idOf);
+const proteins = FOODS.proteins.map((food) => food.id);
+for (const id of careful) for (const protein of proteins) {
+  for (const other of [null, ...FOODS.fibers.map((food) => food.id).filter((item) => item !== id)]) {
+    const fibers = other ? [id, other] : [id];
+    for (const template of pick("brown-rice", protein, fibers)) {
+      checked += 1;
+      const recipe = recipeWith(template.id);
+      const step = recipe.steps[2];
+      const tag = `${recipe.menuTitle} | ${template.id}`;
+      if (!step.includes("完全熟透") || !minutes(step).length) report("没写熟透和时间", tag, step);
+      if (/颜色变亮|刚熟/.test(step)) report("短时焯捞", tag, step);
+      if (step.includes("拌匀") && id !== idOf("木耳")) report("不该凉拌", tag, step);
+      if (beans.includes(id) && (!step.includes("焖 15–20 分钟") || firstMinute(recipe.time) < 25)) {
+        report("豆角没焖够", tag, step, recipe.time);
+      }
+      if (beans.includes(id) && (!recipe.keyJudgement.includes("熟透") || recipe.keyJudgement.includes("颜色变亮"))) report("要点没提醒", tag, recipe.keyJudgement);
+    }
+  }
+}
+for (const fiber of FOODS.fibers) for (const template of pick("brown-rice", "edamame", [fiber.id])) {
+  checked += 1;
+  const step = recipeWith(template.id).steps[1];
+  if (template.id === "blanch" || !step.includes("完全熟透") || firstMinute(step) < 10) report("毛豆没煮透", template.id, step);
+}
+for (const protein of ["lean-pork", "lean-beef", "lean-lamb", "egg", "shellfish"]) for (const fiber of FOODS.fibers) {
+  for (const template of pick("brown-rice", protein, [fiber.id])) {
+    checked += 1;
+    const recipe = recipeWith(template.id);
+    if (recipe.steps[1].includes("刚变色")) report("变色就捞", recipe.menuTitle, recipe.steps[1]);
+  }
+}
+for (const name of ["土豆", "芋头", "山药", "绿豆", "赤小豆", "黄豆"]) {
+  const step = carbStep(templateById.blanch, byId[idOf(name)]);
+  if (!step.includes("完全熟透") || !minutes(step).length) report("主食没写煮透", step);
+}
+({ checked, bad });
+"""
+    )
+    assert result["checked"] > 10000
+    assert result["bad"] == []
+
+
+def test_recipe_time_covers_every_cooking_step() -> None:
+    result = run_food_pool_probe(
+        COMBO_HELPERS
+        + """
+for (const protein of FOODS.proteins) for (const [i, a] of FOODS.fibers.entries()) {
+  for (const fibers of [[a.id], ...FOODS.fibers.slice(i + 1).map((b) => [a.id, b.id])]) {
+    for (const template of pick("brown-rice", protein.id, fibers)) {
+      checked += 1;
+      const recipe = recipeWith(template.id);
+      const same = recipe.menuTitle.includes("：");
+      const used = recipe.steps.slice(1, 3).map((step) => minutes(step).reduce((sum, m) => sum + m[0], 0));
+      const need = same && template.id === "stew" ? used[0] + used[1] : Math.max(...used);
+      if (need > minutes(recipe.time)[0][1]) report(recipe.menuTitle, recipe.time, ...recipe.steps.slice(1, 3));
+    }
+  }
+}
+({ checked, bad });
+"""
+    )
+    assert result["checked"] > 40000
+    assert result["bad"] == [], "步骤里的分钟数不能超过菜谱写的耗时"
+
+
+def test_ribs_with_green_beans_are_stewed_through() -> None:
+    result = run_food_pool_probe(
+        COMBO_HELPERS
+        + """
+const templates = pick(idOf("大米"), idOf("猪排骨"), [idOf("四季豆")]);
+const recipe = recipeWith(templates[0].id);
+({ ids: templates.map((t) => t.id), title: recipe.menuTitle, time: recipe.time, steps: recipe.steps });
+"""
+    )
+    assert result["ids"] == ["stew", "soup"]
+    assert result["title"] == "焖炖：猪排骨 + 四季豆（配大米）"
+    assert result["time"].startswith("70-90 分钟")
+    text = " ".join(result["steps"])
+    assert text.count("完全熟透") >= 2, text
+    assert "捞出" not in text, text
+
+
+def test_no_recipe_shows_clear_hint_instead_of_blanch() -> None:
+    result = run_food_pool_probe(
+        COMBO_HELPERS
+        + """
+const boxes = {};
+globalThis.document = {
+  createElement: () => ({ dataset: {}, setAttribute() {}, addEventListener() {}, textContent: "" }),
+  querySelector: (selector) => (boxes[selector] ||= { replaceChildren(...nodes) { this.nodes = nodes; } })
+};
+const out = {};
+for (const name of ["牛奶", "豆浆", "酸奶"]) {
+  pick("brown-rice", idOf(name), ["spinach"]);
+  state.templateId = "blanch";
+  reconcileTemplateSelection();
+  renderCookingTemplates();
+  renderRecipes();
+  out[name] = {
+    templateId: state.templateId,
+    texts: ["template-grid", "recipes"].map((role) => boxes[`[data-role="${role}"]`].nodes.map((node) => node.textContent).join("")),
+    analysis: buildAnalysis().join(" ")
+  };
+}
+pick("brown-rice", null, ["spinach"]);
+renderRecipes();
+out.unfinished = boxes['[data-role="recipes"]'].nodes[0].textContent;
+out;
+"""
+    )
+    for name in NO_DISH_PROTEINS:
+        item = result[name]
+        assert item["templateId"] is None
+        for text in item["texts"]:
+            assert name in text and "换一样蛋白" in text, text
+        assert "选一个做法" not in item["analysis"], item["analysis"]
+    assert result["unfinished"] == "在上方选好主食、蛋白、蔬菜和做法，这里就会生成菜谱。"
+
+
+def test_random_meals_keep_their_preset_method() -> None:
+    result = run_food_pool_probe(
+        COMBO_HELPERS
+        + """
+for (const meal of [...steadyMeals(), ["sweet-potato", "chicken", ["shiitake", "bok-choy"], "steam-pan"]]) {
+  checked += 1;
+  if (!pick(meal[0], meal[1], meal[2]).some((template) => template.id === meal[3])) report(meal.flat().join(" "));
+}
+({ checked, bad });
+"""
+    )
+    assert result["checked"] == 7
+    assert result["bad"] == []
