@@ -1010,16 +1010,18 @@ def test_round2_stir_fry_protein_returns_and_is_seasoned() -> None:
 state.carb = "millet-rice";
 state.protein = "lean-pork";
 state.fibers = ["celery", "wood-ear"];
+state.templateId = null;
+const card = recommendedTemplates().find((t) => t.id === "stir-fry");
 state.templateId = "stir-fry";
 const recipe = buildFinalRecipe();
-({ steps: recipe.steps, title: recipe.menuTitle, card: COOKING_TEMPLATES.find((t) => t.id === "stir-fry").steps });
+({ steps: recipe.steps, title: recipe.menuTitle, card: card.steps });
 """
     )
     steps = result["steps"]
     assert any("倒回瘦猪肉" in step for step in steps), steps
     assert any("临出锅前" in step and "翻匀" in step for step in steps), steps
     assert result["title"] == "少油快炒：瘦猪肉 + 芹菜、木耳（配小米 / 二米饭）"
-    assert "临出锅前加少许调料翻匀" in result["card"][2]
+    assert any("临出锅前" in step and "翻匀" in step for step in result["card"]), result["card"]
     assert "关火后再调味" not in " ".join(result["card"])
 
 
@@ -1029,10 +1031,12 @@ def test_round2_steam_pan_steps_steam_then_mix() -> None:
 state.carb = "sweet-potato";
 state.protein = "chicken-leg";
 state.fibers = ["eggplant"];
+state.templateId = null;
+const card = recommendedTemplates().find((t) => t.id === "steam-pan");
 state.templateId = "steam-pan";
 const recipe = buildFinalRecipe();
 const template = COOKING_TEMPLATES.find((t) => t.id === "steam-pan");
-({ steps: recipe.steps, tools: template.tools, cardSteps: template.steps, title: template.title });
+({ steps: recipe.steps, tools: template.tools, cardSteps: card.steps, title: template.title });
 """
     )
     text = " ".join(result["steps"])
@@ -1206,7 +1210,7 @@ for (const id of careful) for (const protein of proteins) {
     for (const template of pick("brown-rice", protein, fibers)) {
       checked += 1;
       const recipe = recipeWith(template.id);
-      const step = recipe.steps[2];
+      const step = recipe.steps.slice(1, -1).filter((text) => text.includes(byId[id].name)).pop() || "";
       const tag = `${recipe.menuTitle} | ${template.id}`;
       if (!step.includes("完全熟透") || !minutes(step).length) report("没写熟透和时间", tag, step);
       if (/颜色变亮|刚熟/.test(step)) report("短时焯捞", tag, step);
@@ -1330,4 +1334,266 @@ for (const meal of [...steadyMeals(), ["sweet-potato", "chicken", ["shiitake", "
 """
     )
     assert result["checked"] == 7
+    assert result["bad"] == []
+
+
+# ---- 2026-12-20 审阅：熟透、下锅顺序、耗时、分菜调味、饮品提示、做法卡与菜谱一致 ----
+
+# 最后才下的快熟叶菜（测试自带一份，不读页面里的列表）
+LEAFY_NAMES = ["菠菜", "生菜", "空心菜", "茼蒿", "油麦菜", "小白菜 / 上海青", "芥蓝", "油菜", "韭菜", "香菜", "紫菜"]
+# 同锅时应该后下的易熟蛋白
+QUICK_POT_PROTEINS = ["明虾 / 河虾", "鱼类（鲈鱼 / 草鱼）", "鸡蛋", "南 / 北豆腐", "豆干", "豆皮 / 千张",
+                      "瘦猪肉", "瘦牛肉片", "羊里脊 / 羊腿瘦肉", "花甲 / 蛤蜊", "虾仁", "鲫鱼"]
+
+REVIEW_HELPERS = COMBO_HELPERS + f"""
+const LEAFY = {json.dumps(LEAFY_NAMES, ensure_ascii=False)};
+const fiberPairs = FOODS.fibers.flatMap((a, i) => [[a.id], ...FOODS.fibers.slice(i + 1).map((b) => [a.id, b.id])]);
+const dishProteins = FOODS.proteins.filter((food) => !["牛奶", "豆浆", "酸奶"].includes(food.name));
+const cookSteps = (recipe) => recipe.steps.slice(1, -1);
+const samePot = (recipe) => recipe.menuTitle.includes("：");
+// 步骤里认蛋白用的短名：猪牛羊肉步骤里会写“瘦猪肉切片”“瘦牛肉逆纹切片”等
+const SHORT = {{ "lean-pork": "猪肉", "lean-beef": "牛肉", "lean-lamb": "羊肉" }};
+const shortName = (id) => SHORT[id] || byId[id].name;
+// “最后 2–3 分钟下”“出锅前 8–10 分钟下”是锅里时间段，不额外占时间
+const span = (text) => minutes(text.replace(/(最后|出锅前) \\d+(?:[–-]\\d+)? 分钟/g, ""))
+  .reduce((sum, m) => [sum[0] + m[0], sum[1] + m[1]], [0, 0]);
+"""
+
+
+def test_meat_and_clams_say_how_to_tell_done_in_every_method() -> None:
+    result = run_food_pool_probe(
+        REVIEW_HELPERS
+        + """
+const done = "中间没有粉红色或血水";
+const methods = {};
+for (const protein of ["lean-pork", "lean-beef", "lean-lamb", "shellfish"]) for (const fibers of fiberPairs) {
+  for (const card of pick("brown-rice", protein, fibers)) {
+    checked += 1;
+    const recipe = recipeWith(card.id);
+    const tag = `${recipe.menuTitle} | ${card.id}`;
+    const texts = [card.keyPoint, ...card.steps, recipe.keyJudgement, ...recipe.steps].join(" ");
+    const own = cookSteps(recipe).filter((step) => step.includes(protein === "shellfish" ? "花甲" : shortName(protein))).slice(0, 1);
+    (methods[protein] ||= new Set()).add(card.id);
+    if (!own.length) { report("找不到蛋白步骤", tag); continue; }
+    if (protein === "shellfish") {
+      if (!["blanch", "soup"].includes(card.id)) report("花甲做法不对", tag);
+      if (!own.some((step) => step.includes("吐沙") && step.includes("全部开口后再煮 2 分钟") && step.includes("没开口的扔掉"))) report("花甲没写开口", tag, own.join(" "));
+      if (/刚熟|切薄|快炒/.test(own.join(" "))) report("花甲短时做法", tag, own.join(" "));
+      if (![card.keyPoint, recipe.keyJudgement].every((key) => key.includes("全部开口后再煮 2 分钟"))) report("花甲要点", tag, card.keyPoint);
+    } else {
+      if (!own.every((step) => step.includes(done))) report("肉没写熟透", tag, own.join(" "));
+      if (![card.keyPoint, recipe.keyJudgement].every((key) => key.includes(done))) report("肉要点没写熟透", tag, card.keyPoint);
+      if (/刚变色|刚熟|切薄/.test(texts)) report("肉短时做法", tag, texts);
+    }
+  }
+}
+({ checked, bad, methods: Object.fromEntries(Object.entries(methods).map(([k, v]) => [k, [...v].sort()])) });
+"""
+    )
+    assert result["checked"] > 4 * 1035
+    assert result["bad"] == []
+    assert result["methods"]["shellfish"] == ["blanch", "soup"]
+    for meat in ["lean-pork", "lean-beef", "lean-lamb"]:
+        assert {"stir-fry", "soup", "cold-mix", "steam-pan"} <= set(result["methods"][meat]), result["methods"][meat]
+
+
+def test_stew_only_leafy_greens_go_in_last() -> None:
+    result = run_food_pool_probe(
+        REVIEW_HELPERS
+        + """
+const early = ["茄子", "西兰花", "菜花", "苦瓜"];
+let earlyChecked = 0;
+for (const protein of dishProteins) for (const fibers of fiberPairs) {
+  for (const card of pick("brown-rice", protein.id, fibers)) {
+    const recipe = recipeWith(card.id);
+    const stewText = cookSteps(recipe).join(" ");
+    for (const step of stewText.includes("焖") ? [stewText] : []) {
+      checked += 1;
+      const late = step.match(/最后 2–3 分钟下([^，；。]+)/);
+      for (const name of late ? late[1].split("、") : []) {
+        if (!LEAFY.includes(name)) report("非叶菜最后才下", recipe.menuTitle, step);
+      }
+      const mid = step.match(/出锅前 8–10 分钟下([^，；。]+)/);
+      for (const id of fibers) {
+        if (!early.includes(byId[id].name)) continue;
+        earlyChecked += 1;
+        if (!mid || !mid[1].split("、").includes(byId[id].name)) report("该提前下", recipe.menuTitle, step);
+      }
+    }
+  }
+}
+const ribs = pick("brown-rice", idOf("猪排骨"), [idOf("四季豆"), "eggplant"]);
+const ribsText = recipeWith("stew").steps.join(" ");
+({ checked, earlyChecked, bad, ribsText });
+"""
+    )
+    assert result["checked"] > 1000
+    assert result["earlyChecked"] > 50
+    assert result["bad"] == []
+    assert "出锅前 8–10 分钟下茄子" in result["ribsText"], result["ribsText"]
+
+
+def test_same_pot_puts_long_cooking_vegetables_before_quick_protein() -> None:
+    result = run_food_pool_probe(
+        REVIEW_HELPERS
+        + f"""
+const quick = {json.dumps(QUICK_POT_PROTEINS, ensure_ascii=False)}.map(idOf);
+for (const protein of quick) for (const fibers of fiberPairs) {{
+  for (const card of pick("brown-rice", protein, fibers)) {{
+    if (!["soup", "stew"].includes(card.id)) continue;
+    const recipe = recipeWith(card.id);
+    const slow = fibers.filter((id) => !LEAFY.includes(byId[id].name));
+    if (!samePot(recipe) || !slow.length) continue;
+    checked += 1;
+    const [first, second] = cookSteps(recipe);
+    const tag = `${{recipe.menuTitle}} | ${{card.id}}`;
+    if (first.includes(shortName(protein))) report("蛋白先下了", tag, first);
+    const firstHas = (id) => first.includes(byId[id].name);
+    if (!(card.id === "soup" ? slow.every(firstHas) : slow.some(firstHas))) report("久煮菜没先下", tag, first);
+    if (!second.includes(shortName(protein))) report("第二步没下蛋白", tag, second);
+  }}
+}}
+let prepChecked = 0;
+const shoot = idOf("冬笋");
+for (const protein of dishProteins) for (const other of [null, ...FOODS.fibers.map((food) => food.id).filter((id) => id !== shoot)]) {{
+  const fibers = other ? [shoot, other] : [shoot];
+  for (const card of pick("brown-rice", protein.id, fibers)) {{
+    const recipe = recipeWith(card.id);
+    if (!samePot(recipe)) continue;
+    prepChecked += 1;
+    const text = cookSteps(recipe).join(" ");
+    const prepAt = text.indexOf("另锅煮 10 分钟");
+    const proteinAt = text.indexOf(shortName(protein.id));
+    if (prepAt < 0 || proteinAt < 0 || prepAt > proteinAt) report("冬笋预处理在蛋白之后", recipe.menuTitle, card.id, text);
+  }}
+}}
+pick("brown-rice", idOf("虾仁"), [idOf("黄豆芽")]);
+const shrimpSoup = recipeWith("soup").steps;
+({{ checked, prepChecked, bad, shrimpSoup }});
+"""
+    )
+    assert result["checked"] > 1000
+    assert result["prepChecked"] > 50
+    assert result["bad"] == []
+    first, second = result["shrimpSoup"][1:3]
+    assert "黄豆芽" in first and "虾仁" not in first, result["shrimpSoup"]
+    assert "虾仁" in second, result["shrimpSoup"]
+
+
+def test_recipe_time_covers_serial_steps_in_one_pot_and_split_dishes() -> None:
+    result = run_food_pool_probe(
+        REVIEW_HELPERS
+        + """
+for (const protein of dishProteins) for (const fibers of fiberPairs) {
+  for (const card of pick("brown-rice", protein.id, fibers)) {
+    checked += 1;
+    const recipe = recipeWith(card.id);
+    const spans = cookSteps(recipe).map(span);
+    const need = samePot(recipe)
+      ? spans.reduce((sum, item) => [sum[0] + item[0], sum[1] + item[1]], [0, 0])
+      : [Math.max(...spans.map((item) => item[0])), Math.max(...spans.map((item) => item[1]))];
+    const time = minutes(recipe.time)[0];
+    if (need[0] > time[0] || need[1] > time[1]) report(recipe.menuTitle, card.id, recipe.time, JSON.stringify(need), ...cookSteps(recipe));
+  }
+}
+({ checked, bad });
+"""
+    )
+    assert result["checked"] > 40000
+    assert result["bad"] == [], "同锅串联的步骤要加总，分菜取较长的一道，都不能超过标题耗时"
+
+
+def test_split_dishes_season_the_protein_and_drop_orphan_wording() -> None:
+    result = run_food_pool_probe(
+        REVIEW_HELPERS
+        + """
+const shrimpSkin = idOf("虾皮");
+let split = 0;
+for (const protein of dishProteins) for (const fibers of fiberPairs) {
+  for (const card of pick("brown-rice", protein.id, fibers)) {
+    checked += 1;
+    const recipe = recipeWith(card.id);
+    const text = recipe.steps.join(" ");
+    if (/拌入|当汤底/.test(text)) report("没有对象", recipe.menuTitle, text);
+    if (samePot(recipe)) continue;
+    split += 1;
+    const step = recipe.steps[1];
+    if (protein.id === shrimpSkin) {
+      if (!step.includes("不再加盐") || step.includes("加少许低钠酱油")) report("虾皮加酱油", recipe.menuTitle, step);
+    } else if (!/醋|酱油|少盐|调味|拌匀/.test(step)) {
+      report("蛋白没调味", recipe.menuTitle, step);
+    }
+  }
+}
+({ checked, split, bad });
+"""
+    )
+    assert result["split"] > 1000
+    assert result["bad"] == []
+
+
+def test_drinks_get_a_hint_as_soon_as_they_are_picked() -> None:
+    result = run_food_pool_probe(
+        REVIEW_HELPERS
+        + """
+const boxes = {};
+const fake = () => {
+  const target = function () { return fake(); };
+  Object.assign(target, { dataset: {}, style: {}, nodes: [], textContent: "", innerHTML: "" });
+  target.replaceChildren = (...nodes) => { target.nodes = nodes; };
+  return new Proxy(target, { get(obj, key) { if (key in obj) return obj[key]; obj[key] = fake(); return obj[key]; } });
+};
+globalThis.document = { createElement: fake, querySelector: (selector) => (boxes[selector] ||= fake()), querySelectorAll: () => [] };
+const text = (role) => boxes[`[data-role="${role}"]`].textContent;
+const nodesText = (role) => boxes[`[data-role="${role}"]`].nodes.map((node) => node.textContent).join(" ");
+const out = {};
+for (const name of ["牛奶", "豆浆", "酸奶"]) {
+  Object.assign(state, { carb: null, protein: null, fibers: [], templateId: null, openStep: "protein" });
+  selectFood(idOf(name), "protein");
+  out[name] = {
+    openStep: state.openStep,
+    stateBadge: text("state-protein"),
+    summary: text("summary-protein"),
+    plate: text("plate-protein"),
+    analysis: nodesText("analysis"),
+    templates: nodesText("template-grid"),
+    recipes: nodesText("recipes")
+  };
+}
+out;
+"""
+    )
+    for name in NO_DISH_PROTEINS:
+        item = result[name]
+        assert item["openStep"] == "protein", item
+        assert item["stateBadge"] != "已选", item
+        for key in ["summary", "plate", "analysis", "templates", "recipes"]:
+            assert name in item[key] and "当饮品" in item[key], (key, item[key])
+        for key in ["analysis", "templates", "recipes"]:
+            assert "换一样蛋白" in item[key], (key, item[key])
+
+
+def test_template_card_matches_final_recipe() -> None:
+    result = run_food_pool_probe(
+        REVIEW_HELPERS
+        + """
+const mushrooms = ["香菇", "口蘑", "木耳", "平菇", "金针菇", "杏鲍菇", "海鲜菇"].map(idOf);
+for (const protein of dishProteins) for (const fibers of fiberPairs) {
+  for (const card of pick("brown-rice", protein.id, fibers)) {
+    checked += 1;
+    const recipe = recipeWith(card.id);
+    const tag = `${recipe.menuTitle} | ${card.id}`;
+    if (card.time !== recipe.time) report("耗时", tag, card.time, recipe.time);
+    if (card.keyPoint !== recipe.keyJudgement) report("要点", tag, card.keyPoint, recipe.keyJudgement);
+    if (JSON.stringify(card.steps) !== JSON.stringify(recipe.steps)) report("步骤", tag);
+    if (card.tools !== recipe.tools.join(" / ")) report("工具", tag, card.tools, recipe.tools.join(" / "));
+    if (fibers.some((id) => mushrooms.includes(id)) && !(recipe.keyJudgement.includes("菌菇") && recipe.keyJudgement.includes("熟透"))) {
+      report("菌菇要点", tag, recipe.keyJudgement);
+    }
+  }
+}
+({ checked, bad });
+"""
+    )
+    assert result["checked"] > 40000
     assert result["bad"] == []

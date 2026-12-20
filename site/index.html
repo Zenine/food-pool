@@ -2138,7 +2138,6 @@
         tools: "汤锅 / 滤篮",
         time: "8-12 分钟",
         keyPoint: "水开后下锅，蛋白变色或蔬菜颜色变亮就捞出。",
-        steps: ["水里放姜片或少量盐，煮开。", "先下耐煮食材，再下易熟食材。", "捞出沥水，用醋、低钠酱油、胡椒或柠檬汁调味。"],
         fallback: "煮老了就切小块拌入蔬菜；味道淡先加酸味，不加重油蘸料。"
       },
       {
@@ -2148,7 +2147,6 @@
         tools: "汤锅",
         time: "15-25 分钟",
         keyPoint: "汤底先出味，蛋白最后下，绿叶菜最后 30-60 秒下。",
-        steps: ["姜、番茄、菌菇或海带先煮出汤底。", "放入主菜和耐煮蔬菜，煮到刚熟。", "如需加荞麦面，先另锅煮熟捞入汤中，最后下绿叶菜烫 30–60 秒，少盐收尾。"],
         fallback: "汤淡加醋、胡椒或番茄；汤咸加水和蔬菜稀释。"
       },
       {
@@ -2158,7 +2156,6 @@
         tools: "不粘锅 / 炒锅",
         time: "12-18 分钟",
         keyPoint: "蛋白刚变色就先盛出，蔬菜靠水汽炒熟，不反复补油。",
-        steps: ["锅热后少油，先把蛋白炒到刚熟并盛出。", "用锅内余油炒蔬菜，锅干时加一勺水。", "蛋白回锅合拌，临出锅前加少许调料翻匀。"],
         fallback: "锅底发干加水，不加油；味道不够用醋、蒜和胡椒补。"
       },
       {
@@ -2168,7 +2165,6 @@
         tools: "蒸锅",
         time: "12-30 分钟",
         keyPoint: "主食类看能否轻松插透，鱼肉看是否完全变白。",
-        steps: ["食材切到厚薄接近，水开后上锅。", "按食材厚度计时，中途少开盖。", "出锅后再加少量低钠酱油、醋或胡椒。"],
         fallback: "没熟就继续蒸 3-5 分钟；过干就切块放进汤菜里。"
       },
       {
@@ -2178,7 +2174,6 @@
         tools: "小锅 / 拌碗",
         time: "10-15 分钟",
         keyPoint: "需要熟吃的食材先焯熟，拌汁薄薄挂住即可。",
-        steps: ["毛豆、豆腐或西兰花先焯熟并沥干。", "生食蔬菜切好，和蛋白放入大碗。", "用醋、柠檬汁、低钠酱油和少量芝麻调味。"],
         fallback: "出水多就倒掉汤汁再补酸味；不加沙拉酱补口感。"
       },
       {
@@ -2188,7 +2183,6 @@
         tools: "蒸锅 + 拌碗",
         time: "20-30 分钟",
         keyPoint: "主食先蒸熟定量，蛋白和蔬菜蒸熟后再拌料汁，不用油。",
-        steps: ["主食先蒸熟，减脂份量先分出来。", "蛋白切块或切片，上锅蒸到熟透。", "蔬菜和菌菇蒸熟后，和蛋白一起拌醋、低钠酱油和蒜末。"],
         fallback: "拌好偏干就加一勺蒸出的汤汁；主食蒸多就留给家人或下一餐。"
       },
       {
@@ -2200,7 +2194,6 @@
         sideTime: "25-35 分钟", // 只焖一份蔬菜时的耗时
         image: "soup", // 与汤煮共用砂锅图
         keyPoint: "盖锅小火慢慢焖，肉和豆角都要完全熟透。",
-        steps: ["肉切块，冷水下锅煮开，撇去浮沫。", "加姜片和热水，盖锅小火炖到完全熟透。", "下耐煮蔬菜再焖 15–20 分钟，少盐收尾。"],
         fallback: "没熟透就加热水接着焖；汤多就开盖收一收。"
       }
     ];
@@ -2249,103 +2242,140 @@
 
     // 这些食材只用规则表里列出的做法，不跟着搭配的食材换成别的做法
     const RULES_ONLY_FOODS = new Set([
-      "chicken", "chicken-leg", "skinless-duck", "edamame",
+      "chicken", "chicken-leg", "skinless-duck", "edamame", "shellfish",
       "shiitake", "mushroom", "wood-ear", "oyster-mushroom", "enoki", "king-oyster", "shimeji",
       ...nhcIds("牛奶", "猪排骨", "腐竹", "虾仁", "虾皮", "豆浆", "酸奶", "鲫鱼", "冬笋", "四季豆", "荷兰豆", "豆角", "黄豆芽")
     ]);
 
+    // 同锅汤煮、焖炖时先下锅的蛋白：要炖很久或本身是汤底；其余蛋白等久煮的菜下锅后再下
+    const SLOW_POT_PROTEINS = new Set(["chicken", "chicken-leg", "skinless-duck", "edamame", ...nhcIds("猪排骨", "腐竹", "虾皮")]);
+    // 快熟叶菜：汤煮最后 30–60 秒下，焖炖最后 2–3 分钟下；不在这里的菜都按久煮处理
+    const QUICK_LEAVES = new Set([
+      "spinach", "lettuce", "water-spinach", "chrysanthemum", "youmaicai", "bok-choy", "chinese-broccoli", "nori",
+      ...nhcIds("油菜", "韭菜", "香菜")
+    ]);
+
     const POULTRY_DONE = "炖到最厚处没有粉红色、完全熟透";
     const RIBS_DONE = "到筷子能轻松插透、骨边没有血水，完全熟透";
+    const RED_MEAT_DONE = "中间没有粉红色或血水、完全熟透";
+    const SOUP_BASE = "姜、番茄、菌菇或海带先煮出汤底";
 
-    // 通用步骤不合适的蛋白：按做法单写步骤和耗时
+    // 猪牛羊肉：每种做法都写清怎么算熟透
+    function redMeatMethods(cut, name) {
+      return {
+        key: `${name}切开中间没有粉红色或血水才算熟透。`,
+        blanch: { time: "8-12 分钟", step: `${cut}，水开后下锅煮 3–5 分钟，到${RED_MEAT_DONE}，捞出沥水，用醋、${SEASONING}调味` },
+        soup: { step: `${SOUP_BASE}；${cut}，下锅煮 3–5 分钟，到${RED_MEAT_DONE}`, join: `${cut}，下到汤里煮 3–5 分钟，到${RED_MEAT_DONE}` },
+        "stir-fry": { key: `${name}炒到中间没有粉红色或血水再盛出，蔬菜靠水汽炒熟，不反复补油。`, step: `${cut}，锅热后少油翻炒 3–5 分钟，到${RED_MEAT_DONE}` },
+        steam: { time: "20-30 分钟", step: `${cut}，水开后上锅蒸 15–20 分钟，到${RED_MEAT_DONE}，出锅后加少量低钠酱油或醋` },
+        "cold-mix": { time: "15-20 分钟", step: `${cut}，水开后下锅煮 3–5 分钟，到${RED_MEAT_DONE}，捞出` },
+        "steam-pan": { time: "20-30 分钟", step: `${cut}，水开后上锅蒸 15–20 分钟，到${RED_MEAT_DONE}` }
+      };
+    }
+
+    // 通用步骤不合适的蛋白：按做法单写步骤和耗时。
+    // step 不带句末标点，调味和收尾由 proteinTail() 按是否同锅补上；join 是同锅后下时的写法
     const PROTEIN_METHODS = {
       [NHC_IDS["猪排骨"]]: {
         key: "排骨先炖透再下菜，筷子能轻松插透、骨边没有血水才算熟。",
-        stew: { time: "70-90 分钟", step: `猪排骨剁小段，冷水下锅煮开，撇去浮沫；加姜片和热水，盖锅小火炖 45–60 分钟，${RIBS_DONE}。` },
-        soup: { time: "70-90 分钟", step: `猪排骨剁小段，冷水下锅煮开，撇去浮沫；加姜片和足量热水，小火煲 50–60 分钟，${RIBS_DONE}。` }
+        stew: { time: "70-90 分钟", step: `猪排骨剁小段，冷水下锅煮开，撇去浮沫；加姜片和热水，盖锅小火炖 45–60 分钟，${RIBS_DONE}` },
+        soup: { time: "70-90 分钟", step: `猪排骨剁小段，冷水下锅煮开，撇去浮沫；加姜片和足量热水，小火煲 50–60 分钟，${RIBS_DONE}` }
       },
       chicken: {
         key: "鸡肉切开最厚处，没有粉红色才算熟。",
-        stew: { time: "40-50 分钟", step: `鸡胸肉切块，冷水下锅煮开，撇去浮沫；加姜片和热水，盖锅小火炖 15–20 分钟，${POULTRY_DONE}。` },
-        steam: { time: "20-30 分钟", step: "鸡胸肉切小块，水开后上锅蒸 15–20 分钟，蒸到最厚处没有粉红色、完全熟透，出锅后加少量低钠酱油或醋。" },
-        "steam-pan": { time: "20-30 分钟", step: "鸡胸肉切小块，水开后上锅蒸 15–20 分钟，蒸到最厚处没有粉红色、完全熟透。" }
+        stew: { time: "40-50 分钟", step: `鸡胸肉切块，冷水下锅煮开，撇去浮沫；加姜片和热水，盖锅小火炖 15–20 分钟，${POULTRY_DONE}` },
+        steam: { time: "20-30 分钟", step: "鸡胸肉切小块，水开后上锅蒸 15–20 分钟，蒸到最厚处没有粉红色、完全熟透，出锅后加少量低钠酱油或醋" },
+        "steam-pan": { time: "20-30 分钟", step: "鸡胸肉切小块，水开后上锅蒸 15–20 分钟，蒸到最厚处没有粉红色、完全熟透" }
       },
       "chicken-leg": {
         key: "鸡腿切开最厚处，没有粉红色和血水才算熟。",
-        stew: { time: "50-65 分钟", step: `去皮鸡腿剁块，冷水下锅煮开，撇去浮沫；加姜片和热水，盖锅小火炖 25–30 分钟，${POULTRY_DONE}。` },
-        steam: { time: "25-40 分钟", step: "去皮鸡腿剁小块，水开后上锅蒸 20–25 分钟，蒸到最厚处没有粉红色、完全熟透，出锅后加少量低钠酱油或醋。" },
-        "steam-pan": { time: "25-40 分钟", step: "去皮鸡腿剁小块，水开后上锅蒸 20–25 分钟，蒸到最厚处没有粉红色、完全熟透。" }
+        stew: { time: "50-65 分钟", step: `去皮鸡腿剁块，冷水下锅煮开，撇去浮沫；加姜片和热水，盖锅小火炖 25–30 分钟，${POULTRY_DONE}` },
+        steam: { time: "25-40 分钟", step: "去皮鸡腿剁小块，水开后上锅蒸 20–25 分钟，蒸到最厚处没有粉红色、完全熟透，出锅后加少量低钠酱油或醋" },
+        "steam-pan": { time: "25-40 分钟", step: "去皮鸡腿剁小块，水开后上锅蒸 20–25 分钟，蒸到最厚处没有粉红色、完全熟透" }
       },
       "skinless-duck": {
         key: "鸭肉切开最厚处，没有粉红色和血水才算熟。",
-        stew: { time: "65-80 分钟", step: `去皮鸭肉切块，冷水下锅煮开，撇去浮沫；加姜片和热水，盖锅小火炖 40–50 分钟，${POULTRY_DONE}。` },
-        soup: { time: "60-75 分钟", step: `去皮鸭肉切块，冷水下锅煮开，撇去浮沫；加姜片和足量热水，小火炖 40–50 分钟，${POULTRY_DONE}，撇去浮油。` },
-        "steam-pan": { time: "30-45 分钟", step: "去皮鸭肉切小块，水开后上锅蒸 25–30 分钟，蒸到最厚处没有粉红色、完全熟透。" }
+        stew: { time: "65-80 分钟", step: `去皮鸭肉切块，冷水下锅煮开，撇去浮沫；加姜片和热水，盖锅小火炖 40–50 分钟，${POULTRY_DONE}` },
+        soup: { time: "60-75 分钟", step: `去皮鸭肉切块，冷水下锅煮开，撇去浮沫；加姜片和足量热水，小火炖 40–50 分钟，${POULTRY_DONE}，撇去浮油` },
+        "steam-pan": { time: "30-45 分钟", step: "去皮鸭肉切小块，水开后上锅蒸 25–30 分钟，蒸到最厚处没有粉红色、完全熟透" }
       },
       [NHC_IDS["鲫鱼"]]: {
         key: "鱼背最厚处的肉完全变白、能轻松离骨才算熟。",
-        soup: { time: "25-35 分钟", step: "鲫鱼擦干，少油略煎两面，加姜片和热水煮 15–20 分钟，鱼肉完全变白熟透。" },
-        stew: { time: "35-50 分钟", step: "鲫鱼擦干，少油略煎两面，加姜片和热水，盖锅小火炖 15–20 分钟，鱼肉完全变白熟透。" }
+        soup: {
+          time: "25-35 分钟",
+          step: "鲫鱼擦干，少油略煎两面，加姜片和热水煮 15–20 分钟，鱼肉完全变白熟透",
+          join: "鲫鱼擦干，另起锅少油略煎两面，放进汤里煮 15–20 分钟，鱼肉完全变白熟透"
+        },
+        stew: {
+          time: "35-50 分钟",
+          step: "鲫鱼擦干，少油略煎两面，加姜片和热水，盖锅小火炖 15–20 分钟，鱼肉完全变白熟透",
+          join: "鲫鱼擦干，另起锅少油略煎两面，放进菜锅，热水不够就补，盖锅小火炖 15–20 分钟，鱼肉完全变白熟透"
+        }
       },
       edamame: {
         key: "毛豆要先煮到完全熟透，没有豆腥味才能吃。",
-        soup: { time: "25-35 分钟", step: "毛豆下锅，水开后煮 15–20 分钟到完全熟透，当汤底。" },
+        soup: { time: "25-35 分钟", step: "毛豆下锅，水开后煮 15–20 分钟到完全熟透" },
         "stir-fry": { time: "25-35 分钟", step: "毛豆先煮 10–15 分钟到完全熟透，沥干后少油翻炒 2 分钟" },
-        "cold-mix": { time: "20-25 分钟", step: "毛豆先煮 10–15 分钟到完全熟透，放凉后拌入。" }
+        "cold-mix": { time: "20-25 分钟", step: "毛豆先煮 10–15 分钟到完全熟透" }
       },
       [NHC_IDS["腐竹"]]: {
         key: "腐竹提前用冷水泡软，没有硬芯再下锅。",
-        soup: { time: "15-25 分钟", step: "腐竹提前泡软切段，加姜片和热水煮 10 分钟，到没有硬芯。" },
+        soup: { time: "15-25 分钟", step: "腐竹提前泡软切段，加姜片和热水煮 10 分钟，到没有硬芯" },
         "stir-fry": { time: "12-18 分钟", step: "腐竹提前泡软切段，锅热后少油翻炒 3–5 分钟到熟透" },
-        "cold-mix": { time: "10-15 分钟", step: "腐竹提前泡软切段，煮 3–5 分钟到熟透，放凉后拌入。" },
-        stew: { time: "30-40 分钟", step: "腐竹提前泡软切段，加姜片和热水，盖锅小火炖 10 分钟，到没有硬芯。" }
+        "cold-mix": { time: "10-15 分钟", step: "腐竹提前泡软切段，煮 3–5 分钟到熟透" },
+        stew: { time: "30-40 分钟", step: "腐竹提前泡软切段，加姜片和热水，盖锅小火炖 10 分钟，到没有硬芯" }
       },
       [NHC_IDS["虾仁"]]: {
         "stir-fry": { time: "12-18 分钟", step: "虾仁去虾线，锅热后少油快炒到全部变红、中间不透明" }
       },
       [NHC_IDS["虾皮"]]: {
         key: "虾皮本身就咸，先冲洗，盐和酱油都少放。",
-        soup: { time: "15-25 分钟", step: "虾皮冲洗沥干，和姜片一起下锅，加热水煮 5 分钟出味。" },
+        soup: { time: "15-25 分钟", step: "虾皮冲洗沥干，和姜片一起下锅，加热水煮 5 分钟出味" },
         "stir-fry": { time: "12-18 分钟", step: "虾皮冲洗沥干，锅热后少油小火炒香" }
       },
-      "lean-pork": {
-        key: "猪肉要煮到没有血色再捞出。",
-        blanch: { time: "8-12 分钟", step: `瘦猪肉切薄片，水开后下锅煮到完全变色、没有血色，捞出沥水，用醋、${SEASONING}调味。` }
-      },
-      "lean-beef": {
-        key: "牛肉要煮到没有血色再捞出。",
-        blanch: { time: "8-12 分钟", step: `瘦牛肉片水开后下锅，煮到完全变色、没有血色，捞出沥水，用醋、${SEASONING}调味。` }
-      },
-      "lean-lamb": {
-        key: "羊肉要煮到没有血色再捞出。",
-        blanch: { time: "8-12 分钟", step: `羊肉切薄片，水开后下锅煮到完全变色、没有血色，捞出沥水，用醋、${SEASONING}调味。` }
-      },
+      "lean-pork": redMeatMethods("瘦猪肉切片", "猪肉"),
+      "lean-beef": redMeatMethods("瘦牛肉逆纹切片", "牛肉"),
+      "lean-lamb": redMeatMethods("羊肉切片", "羊肉"),
       egg: {
         key: "鸡蛋煮到蛋黄凝固。",
-        blanch: { time: "12-15 分钟", step: `鸡蛋冷水下锅，水开后再煮 8–10 分钟到蛋黄凝固，剥壳切开，用醋、${SEASONING}调味。` }
+        blanch: { time: "12-15 分钟", step: `鸡蛋冷水下锅，水开后再煮 8–10 分钟到蛋黄凝固，剥壳切开，用醋、${SEASONING}调味` },
+        "stir-fry": { key: "鸡蛋炒到凝固就先盛出，蔬菜靠水汽炒熟，不反复补油。", step: "鸡蛋打散，锅热后少油炒到凝固" }
       },
       shellfish: {
         key: "花甲、蛤蜊全部开口后再煮 2 分钟，没开口的扔掉。",
-        blanch: { time: "8-12 分钟", step: `花甲 / 蛤蜊吐沙洗净，水开后下锅，全部开口后再煮 2 分钟，没开口的扔掉，用醋、${SEASONING}调味。` }
+        blanch: { time: "8-12 分钟", step: `花甲 / 蛤蜊吐沙洗净，水开后下锅，全部开口后再煮 2 分钟，没开口的扔掉，用醋、${SEASONING}调味` },
+        soup: {
+          step: `花甲 / 蛤蜊提前泡淡盐水吐沙、洗净；${SOUP_BASE}，再下花甲 / 蛤蜊，全部开口后再煮 2 分钟，没开口的扔掉`,
+          join: "花甲 / 蛤蜊提前泡淡盐水吐沙、洗净，下到汤里，全部开口后再煮 2 分钟，没开口的扔掉"
+        }
       }
     };
 
     // 必须熟透的蔬菜：各做法最少要多少分钟；焖炖统一 15–20 分钟
     const MUSHROOM_MINUTES = { soup: 5, "stir-fry": 5, steam: 10, "steam-pan": 10, "cold-mix": 5 };
+    const MUSHROOM_DONE = { minutes: MUSHROOM_MINUTES, key: "菌菇要做到完全熟透再吃。" };
     const FIBER_COOK_THROUGH = {
-      shiitake: { minutes: MUSHROOM_MINUTES },
-      mushroom: { minutes: MUSHROOM_MINUTES },
-      "wood-ear": { minutes: MUSHROOM_MINUTES },
-      "oyster-mushroom": { minutes: MUSHROOM_MINUTES },
-      enoki: { minutes: MUSHROOM_MINUTES },
-      "king-oyster": { minutes: MUSHROOM_MINUTES },
-      shimeji: { minutes: MUSHROOM_MINUTES },
+      shiitake: MUSHROOM_DONE,
+      mushroom: MUSHROOM_DONE,
+      "wood-ear": MUSHROOM_DONE,
+      "oyster-mushroom": MUSHROOM_DONE,
+      enoki: MUSHROOM_DONE,
+      "king-oyster": MUSHROOM_DONE,
+      shimeji: MUSHROOM_DONE,
       [NHC_IDS["四季豆"]]: { minutes: {}, key: "四季豆要焖到完全熟透，没熟透不能吃。" },
       [NHC_IDS["豆角"]]: { minutes: {}, key: "豆角要焖到完全熟透，没熟透不能吃。" },
       [NHC_IDS["荷兰豆"]]: { minutes: { "stir-fry": 5 }, key: "荷兰豆要完全熟透，没有豆腥味再出锅。" },
       [NHC_IDS["黄豆芽"]]: { minutes: { soup: 10, "stir-fry": 8 }, key: "黄豆芽要完全熟透，没有豆腥味再出锅。" },
       [NHC_IDS["冬笋"]]: { minutes: { soup: 5, "stir-fry": 5 }, time: "25-35 分钟", prep: "冬笋切片，先另锅煮 10 分钟，捞出备用。", key: "冬笋先煮 10 分钟去涩，再和菜一起做到完全熟透。" }
     };
+
+    // 步骤里没写分钟数时，按做法估一个最少用时（算总耗时用）
+    const DEFAULT_MINUTES = {
+      protein: { blanch: [2, 3], soup: [3, 5], "stir-fry": [2, 3], steam: [10, 15], "cold-mix": [3, 5], "steam-pan": [10, 15], stew: [15, 20] },
+      fiber: { blanch: [1, 3], soup: [5, 8], "stir-fry": [3, 5], steam: [8, 10], "cold-mix": [1, 3], "steam-pan": [8, 10], stew: [15, 20] }
+    };
+    // 洗切、烧水、装盘等零碎时间
+    const HANDLING_MINUTES = [5, 8];
 
     // 主食的煮法；没列出的沿用通用说法
     const CARB_PREP = {
@@ -2574,7 +2604,10 @@
         }
       } else {
         state[group] = state[group] === id ? null : id;
-        if (state[group]) {
+        if (group === "protein" && isDrinkProtein(byId[state.protein])) {
+          // 选了饮品：停在蛋白这一步，等换一样
+          state.openStep = "protein";
+        } else if (state[group]) {
           collapseStep(group);
           openNextStep(group);
         }
@@ -2606,7 +2639,7 @@
     function updateStepStates() {
       const completed = {
         carb: Boolean(state.carb),
-        protein: Boolean(state.protein),
+        protein: Boolean(state.protein) && !isDrinkProtein(byId[state.protein]),
         fiber: state.fibers.length > 0,
         template: Boolean(state.templateId)
       };
@@ -2617,11 +2650,14 @@
       }
 
       document.querySelector('[data-role="state-carb"]').textContent = state.carb ? "已选" : "未选";
-      document.querySelector('[data-role="state-protein"]').textContent = state.protein ? "已选" : "未选";
+      const drink = isDrinkProtein(byId[state.protein]);
+      document.querySelector('[data-role="state-protein"]').textContent = drink ? "当饮品" : state.protein ? "已选" : "未选";
       document.querySelector('[data-role="state-fiber"]').textContent = state.fibers.length ? `已选 ${state.fibers.length}` : "未选";
       document.querySelector('[data-role="state-template"]').textContent = state.templateId ? "已选" : "未选";
       document.querySelector('[data-role="summary-carb"]').textContent = state.carb ? byId[state.carb].name : "午餐约 1 拳，晚餐约半拳";
-      document.querySelector('[data-role="summary-protein"]').textContent = state.protein ? byId[state.protein].name : "鱼虾鸡豆制品优先";
+      document.querySelector('[data-role="summary-protein"]').textContent = drink
+        ? drinkLabel(byId[state.protein])
+        : state.protein ? byId[state.protein].name : "鱼虾鸡豆制品优先";
       document.querySelector('[data-role="summary-fiber"]').textContent = state.fibers.length ? selectedNames(state.fibers) : "选 1–2 样，最好有绿叶菜或菌菇";
       document.querySelector('[data-role="summary-template"]').textContent = state.templateId ? templateById[state.templateId].title : "按已选食材推荐做法";
 
@@ -2635,7 +2671,7 @@
     function updateProgress() {
       const completed = {
         carb: Boolean(state.carb),
-        protein: Boolean(state.protein),
+        protein: Boolean(state.protein) && !isDrinkProtein(byId[state.protein]),
         fiber: state.fibers.length > 0,
         template: Boolean(state.templateId)
       };
@@ -2717,7 +2753,10 @@
       }));
 
       document.querySelector('[data-role="plate-carb"]').textContent = state.carb ? byId[state.carb].name : "选择主食";
-      document.querySelector('[data-role="plate-protein"]').textContent = state.protein ? byId[state.protein].name : "选择蛋白";
+      const protein = byId[state.protein];
+      document.querySelector('[data-role="plate-protein"]').textContent = isDrinkProtein(protein)
+        ? drinkLabel(protein)
+        : protein ? protein.name : "选择蛋白";
       document.querySelector('[data-role="plate-fiber"]').textContent = state.fibers.length ? selectedNames(state.fibers) : "先选蔬菜 / 菌菇 / 海带类";
 
       const season = activeSeason();
@@ -2780,16 +2819,10 @@
         : followsRules(protein, "proteins", template.id);
     }
 
-    // 有单独步骤的食材，做法卡也换成这一餐的步骤和耗时
+    // 做法卡和最终菜谱用同一份计算：耗时、要点、步骤、工具都一样
     function fitTemplateCard(template, carb, protein, fibers) {
-      const special = PROTEIN_METHODS[protein.id]?.[template.id] || fibers.some((food) => FIBER_COOK_THROUGH[food.id]?.key);
-      if (!special) return template;
-      return {
-        ...template,
-        time: recipeTime(template, carb, protein, fibers),
-        keyPoint: recipeKeyPoint(template, protein, fibers),
-        steps: buildFinalSteps(template, carb, protein, fibers)
-      };
+      const plan = cookingPlan(template, carb, protein, fibers);
+      return { ...template, time: plan.time, keyPoint: plan.keyPoint, steps: plan.steps, tools: plan.tools.join(" / ") };
     }
 
     function recommendedTemplates() {
@@ -2805,14 +2838,25 @@
         .map((template) => fitTemplateCard(template, carb, protein, fibers));
     }
 
-    // 选齐了却没有合适做法时给的提示；其余情况返回空串
+    // 牛奶、豆浆、酸奶这类不在任何做法里的蛋白，直接当饮品
+    function isDrinkProtein(protein) {
+      return Boolean(protein) && !Object.values(TEMPLATE_MATCH_RULES).some((rules) => rules.proteins.includes(protein.id));
+    }
+
+    function drinkHint(protein) {
+      return `${protein.name}当饮品就好，不适合做成菜。换一样蛋白，就能看到做法。`;
+    }
+
+    function drinkLabel(protein) {
+      return `${protein.name}当饮品，换一样蛋白`;
+    }
+
+    // 选了饮品立刻提示；选齐了却没有合适做法时也给提示；其余情况返回空串
     function noRecipeHint() {
       const { carb, protein, fibers } = selectedFoodObjects();
+      if (isDrinkProtein(protein)) return drinkHint(protein);
       if (!carb || !protein || fibers.length === 0 || recommendedTemplates().length) return "";
-      const isDish = Object.values(TEMPLATE_MATCH_RULES).some((rules) => rules.proteins.includes(protein.id));
-      return isDish
-        ? "这几样凑不出合适的做法，换一样蛋白或蔬菜试试。"
-        : `${protein.name}当饮品就好，不适合做成菜。换一样蛋白，就能看到做法。`;
+      return "这几样凑不出合适的做法，换一样蛋白或蔬菜试试。";
     }
 
     function reconcileTemplateSelection() {
@@ -2854,36 +2898,76 @@
       return `${dishVerbForTemplate(bestFiberTemplateId(fibers, template))}${fiberNames}`;
     }
 
-    function proteinStepForTemplate(template, protein, sameAsFiber) {
-      const p = protein.name;
-      const own = PROTEIN_METHODS[protein.id]?.[template.id]?.step;
-      if (own) {
-        if (template.id !== "stir-fry") return own;
-        return sameAsFiber ? `${own}，先盛出。` : `${own}，临出锅前加少许${SEASONING}翻匀，盛出。`;
+    const foodNames = (foods) => foods.map((food) => food.name).join("、");
+    const isQuickLeaf = (food) => QUICK_LEAVES.has(food.id);
+    const isStewSlow = (food) => TEMPLATE_MATCH_RULES.stew.fibers.includes(food.id);
+    const isShrimpSkin = (protein) => protein.id === NHC_IDS["虾皮"];
+
+    // 蛋白步骤的收尾：同锅时交给蔬菜那一步调味；分开装盘时蛋白自己调味
+    function proteinTail(templateId, same, protein) {
+      const salty = isShrimpSkin(protein);
+      if (templateId === "stir-fry") {
+        if (same) return "，先盛出。";
+        return salty ? "，本身够咸，不再加盐和酱油，盛出。" : `，临出锅前加少许${SEASONING}翻匀，盛出。`;
       }
-      const steps = {
-        blanch: `水开后下${p}，刚变色就捞出沥水，用醋、${SEASONING}调味。`,
-        soup: `姜、番茄、菌菇或海带先煮出汤底，再下${p}煮到刚熟。`,
-        "stir-fry": sameAsFiber
-          ? `${p}切薄，锅热后少油快炒到刚熟，先盛出。`
-          : `${p}切薄，锅热后少油快炒到刚熟，临出锅前加少许${SEASONING}翻匀，盛出。`,
-        steam: `水开后把${p}上锅，蒸到中心完全熟透，出锅后加少量低钠酱油或醋。`,
-        "cold-mix": `${p}提前煮熟或焯熟，放凉后切好拌入。`,
-        "steam-pan": `${p}切块或切片，上锅蒸到熟透。`
+      if (same) return templateId === "cold-mix" ? "，放凉备用。" : "。";
+      if (salty) return "，本身够咸，不再加盐。";
+      const tails = {
+        soup: "，少盐调味。",
+        stew: "，少盐调味。",
+        "cold-mix": "，放凉后用醋、低钠酱油和胡椒拌匀。",
+        "steam-pan": "，出锅后拌醋、低钠酱油和蒜末。"
       };
-      return steps[template.id] || `${p}做到刚熟。`;
+      return tails[templateId] || "。";
     }
 
-    // 焖炖：耐煮的先焖够时间，叶菜最后下
+    function proteinCore(template, protein) {
+      const p = protein.name;
+      const own = PROTEIN_METHODS[protein.id]?.[template.id]?.step;
+      if (own) return own;
+      const steps = {
+        blanch: `水开后下${p}，刚变色就捞出沥水，用醋、${SEASONING}调味`,
+        soup: `${SOUP_BASE}，再下${p}煮到刚熟`,
+        "stir-fry": `${p}切薄，锅热后少油快炒到刚熟`,
+        steam: `水开后把${p}上锅，蒸到中心完全熟透，出锅后加少量低钠酱油或醋`,
+        "cold-mix": `${p}提前煮熟或焯熟`,
+        "steam-pan": `${p}切块或切片，上锅蒸到熟透`
+      };
+      return steps[template.id] || `${p}做到完全熟透`;
+    }
+
+    function proteinStepForTemplate(template, protein, sameAsFiber) {
+      return `${proteinCore(template, protein)}${proteinTail(template.id, sameAsFiber, protein)}`;
+    }
+
+    // 焖炖收尾：不耐煮但也不是叶菜的出锅前 8–10 分钟下，快熟叶菜最后 2–3 分钟下
+    function stewLateTail(fibers) {
+      const rest = fibers.filter((food) => !isStewSlow(food));
+      const mid = foodNames(rest.filter((food) => !isQuickLeaf(food)));
+      const leafy = foodNames(rest.filter(isQuickLeaf));
+      return `${mid ? `；出锅前 8–10 分钟下${mid}` : ""}${leafy ? `；最后 2–3 分钟下${leafy}` : ""}，少盐收尾。`;
+    }
+
+    // 焖炖：耐煮的先焖够时间，其余按快熟程度后下
     function stewFiberStep(fibers, sameAsProtein) {
-      const names = (foods) => foods.map((food) => food.name).join("、");
-      const isSlow = (food) => TEMPLATE_MATCH_RULES.stew.fibers.includes(food.id);
-      const slow = names(fibers.filter(isSlow));
-      const late = names(fibers.filter((food) => !isSlow(food)));
+      const slow = foodNames(fibers.filter(isStewSlow));
       const start = sameAsProtein
         ? `${slow}下到同一锅，热水不够就补，盖锅再焖`
         : `锅热后少油，下${slow}翻炒几下，加半碗热水，盖锅焖`;
-      return `${start} 15–20 分钟，到变软、完全熟透${late ? `；最后 2–3 分钟下${late}` : ""}，少盐收尾。`;
+      return `${start} 15–20 分钟，到变软、完全熟透${stewLateTail(fibers)}`;
+    }
+
+    // 汤煮：久煮的先下，快熟叶菜最后 30–60 秒下
+    function soupFiberStep(fibers, sameAsProtein) {
+      const slow = foodNames(fibers.filter((food) => !isQuickLeaf(food)));
+      const leafy = foodNames(fibers.filter(isQuickLeaf));
+      if (!slow) {
+        return sameAsProtein
+          ? `${leafy}最后下到汤里烫 30–60 秒，少盐收尾。`
+          : `水开后下${leafy}烫 30–60 秒，做成一小锅清汤，少盐收尾。`;
+      }
+      const start = sameAsProtein ? `${slow}下到同一锅汤里煮到变软` : `${slow}加热水煮成一小锅清汤，煮到变软`;
+      return `${start}${leafy ? `，${leafy}最后 30–60 秒下` : ""}，少盐收尾。`;
     }
 
     function cookThroughTip(templateId, fibers) {
@@ -2896,25 +2980,42 @@
     }
 
     function fiberStepForTemplate(templateId, fibers, protein, sameAsProtein) {
-      const prep = fibers.map((food) => FIBER_COOK_THROUGH[food.id]?.prep || "").join("");
-      if (templateId === "stew") return `${prep}${stewFiberStep(fibers, sameAsProtein)}`;
-      const f = fibers.map((food) => food.name).join("、");
+      if (templateId === "stew") return stewFiberStep(fibers, sameAsProtein);
+      const f = foodNames(fibers);
       const p = protein.name;
       const steps = {
         blanch: `水开后下${f}，耐煮的先下，颜色变亮就捞出，用醋或低钠酱油调味。`,
-        soup: sameAsProtein
-          ? `${f}下到同一锅汤里，耐煮的先下，绿叶菜最后 30–60 秒下，少盐收尾。`
-          : `${f}煮成一小锅清汤，耐煮的先下，绿叶菜最后 30–60 秒下，少盐收尾。`,
+        soup: soupFiberStep(fibers, sameAsProtein),
         "stir-fry": sameAsProtein
           ? `用锅内余油加一勺水汽炒熟${f}，倒回${p}，临出锅前加少许${SEASONING}翻匀。`
           : `锅热后少油，加一勺水汽炒熟${f}，临出锅前加少许${SEASONING}翻匀。`,
         steam: `${f}切到厚薄接近，上锅蒸熟后再清淡调味。`,
-        "cold-mix": `${f}能生吃的切丝或切片，需要熟吃的先焯熟，用醋、低钠酱油和胡椒拌匀。`,
+        "cold-mix": sameAsProtein
+          ? `${f}能生吃的切丝或切片，需要熟吃的先焯熟，和${p}一起用醋、低钠酱油和胡椒拌匀。`
+          : `${f}能生吃的切丝或切片，需要熟吃的先焯熟，用醋、低钠酱油和胡椒拌匀。`,
         "steam-pan": sameAsProtein
           ? `${f}蒸熟后，和${p}一起拌醋、低钠酱油和蒜末。`
           : `${f}蒸熟后拌醋、低钠酱油和蒜末。`
       };
-      return `${prep}${steps[templateId] || `${f}做成清淡配菜。`}${cookThroughTip(templateId, fibers)}`;
+      return `${steps[templateId] || `${f}做成清淡配菜。`}${cookThroughTip(templateId, fibers)}`;
+    }
+
+    // 同锅汤煮或焖炖、蛋白又易熟时：久煮的菜先下锅，蛋白后下
+    function vegFirstSteps(template, protein, fibers) {
+      const own = PROTEIN_METHODS[protein.id]?.[template.id];
+      const join = own?.join || `再下${protein.name}煮到刚熟`;
+      if (template.id === "stew") {
+        return [
+          `锅热后少油，下${foodNames(fibers.filter(isStewSlow))}翻炒几下，加半碗热水和姜片，盖锅焖 15–20 分钟，到变软、完全熟透。`,
+          `${join}${stewLateTail(fibers)}`
+        ];
+      }
+      const slow = foodNames(fibers.filter((food) => !isQuickLeaf(food)));
+      const leafy = foodNames(fibers.filter(isQuickLeaf));
+      return [
+        `锅里加水和姜片煮开，先下${slow}煮到变软。${cookThroughTip("soup", fibers)}`,
+        `${join}${leafy ? `；${leafy}最后 30–60 秒下` : ""}，少盐收尾。`
+      ];
     }
 
     function carbStep(template, carb) {
@@ -2925,53 +3026,90 @@
       return `${carb.name}${prep}按午餐 1 拳、晚餐半拳备好，家人另加。`;
     }
 
-    // 有单独耗时或必须熟透的食材时，取最长的那份
-    function recipeTime(template, carb, protein, fibers) {
+    // 步骤里写的分钟数加总；“最后 2–3 分钟下”“出锅前 8–10 分钟下”在锅里时间之内，不另算
+    function stepMinutes(text, fallback) {
+      const found = [...text.replace(/(最后|出锅前) \d+(?:[–-]\d+)? 分钟/g, "").matchAll(/(\d+)(?:[–-](\d+))? 分钟/g)];
+      if (!found.length) return fallback;
+      return found.reduce((sum, m) => [sum[0] + Number(m[1]), sum[1] + Number(m[2] || m[1])], [0, 0]);
+    }
+
+    const parseTime = (time) => time.match(/(\d+)-(\d+)/).slice(1, 3).map(Number);
+
+    // 标题耗时：同锅的步骤一步接一步，要加总；分开装盘的两道菜取较长的一道；再加洗切、烧水的零碎时间
+    function recipeTime(template, carb, protein, fibers, parts) {
       const times = [PROTEIN_METHODS[protein.id]?.[template.id]?.time || template.time];
       const careful = fibers.map((food) => FIBER_COOK_THROUGH[food.id]).filter(Boolean);
       if (careful.length) {
-        const fiberTemplate = templateById[bestFiberTemplateId(fibers, template)];
+        const fiberTemplate = templateById[parts.fiberTemplateId];
         times.push(fiberTemplate.sideTime || fiberTemplate.time, ...careful.map((item) => item.time).filter(Boolean));
       }
-      const upper = (time) => Number(time.match(/-(\d+)/)[1]);
-      const longest = times.reduce((a, b) => (upper(b) > upper(a) ? b : a));
-      return CARB_PREP[carb.id]?.includes("分钟") ? `${longest}（主食提前做）` : longest;
+      const prep = stepMinutes(parts.prep, [0, 0]);
+      const proteinMinutes = stepMinutes(parts.proteinCore, DEFAULT_MINUTES.protein[template.id]);
+      const fiberMinutes = stepMinutes(parts.fiberCore, DEFAULT_MINUTES.fiber[parts.fiberTemplateId]);
+      const cooking = parts.same
+        ? [0, 1].map((i) => prep[i] + proteinMinutes[i] + fiberMinutes[i])
+        : [0, 1].map((i) => Math.max(proteinMinutes[i], prep[i] + fiberMinutes[i]));
+      const ranges = [...times.map(parseTime), [0, 1].map((i) => cooking[i] + HANDLING_MINUTES[i])];
+      const lo = Math.max(...ranges.map((range) => range[0]));
+      const hi = Math.max(lo + 5, ...ranges.map((range) => range[1]));
+      const time = `${lo}-${hi} 分钟`;
+      return CARB_PREP[carb.id]?.includes("分钟") ? `${time}（主食提前做）` : time;
     }
 
-    function recipeKeyPoint(template, protein, fibers) {
+    function recipeKeyPoint(template, protein, fibers, fiberTemplateId) {
       const own = PROTEIN_METHODS[protein.id];
-      const base = (own?.[template.id] && own.key) || template.keyPoint;
-      const fiberTemplateId = bestFiberTemplateId(fibers, template);
-      const fiberKeys = fibers.map((food) => FIBER_COOK_THROUGH[food.id]?.key || "").join("");
+      const method = own?.[template.id];
+      const base = (method && (method.key || own.key)) || template.keyPoint;
+      const fiberKeys = [...new Set(fibers.map((food) => FIBER_COOK_THROUGH[food.id]?.key || ""))].join("");
       if (fiberTemplateId === template.id) return `${base}${fiberKeys}`;
       const side = `蔬菜另按${dishVerbForTemplate(fiberTemplateId)}处理`;
       // 必须熟透的蔬菜不能照白灼“颜色变亮就捞出”
       return fiberKeys ? `${base.replace("或蔬菜颜色变亮", "")}${side}。${fiberKeys}` : `${base}${side}，口感更清爽。`;
     }
 
-    function buildFinalSteps(template, carb, protein, fibers) {
+    // 一餐的做法：做法卡和最终菜谱都从这里取步骤、耗时、要点和工具
+    function cookingPlan(template, carb, protein, fibers) {
       const fiberTemplateId = bestFiberTemplateId(fibers, template);
       const same = fiberTemplateId === template.id;
+      const prep = fibers.map((food) => FIBER_COOK_THROUGH[food.id]?.prep || "").join("");
+      const vegFirst = same
+        && ["soup", "stew"].includes(template.id)
+        && !SLOW_POT_PROTEINS.has(protein.id)
+        && fibers.some((food) => template.id === "stew" ? isStewSlow(food) : !isQuickLeaf(food));
+      let cook;
+      let parts;
+      if (vegFirst) {
+        cook = vegFirstSteps(template, protein, fibers);
+        parts = { proteinCore: cook[1], fiberCore: cook[0] };
+        cook[0] = `${prep}${cook[0]}`;
+      } else {
+        const proteinText = proteinStepForTemplate(template, protein, same);
+        const fiberText = fiberStepForTemplate(fiberTemplateId, fibers, protein, same);
+        parts = { proteinCore: proteinText, fiberCore: fiberText };
+        // 同锅时另锅预处理放在蛋白下锅前；分开装盘时留在蔬菜那一步
+        cook = same ? [`${prep}${proteinText}`, fiberText] : [proteinText, `${prep}${fiberText}`];
+      }
       const plating = same
-        ? `${protein.name}和${fibers.map((food) => food.name).join("、")}一起装盘，${carb.name}单独盛一碗。`
+        ? `${protein.name}和${foodNames(fibers)}一起装盘，${carb.name}单独盛一碗。`
         : `${proteinDishTitle(template, protein)}和${fiberDishTitle(template, fibers)}分别装盘，${carb.name}单独盛一碗。`;
-      return [
-        carbStep(template, carb),
-        proteinStepForTemplate(template, protein, same),
-        fiberStepForTemplate(fiberTemplateId, fibers, protein, same),
-        plating
-      ];
+      return {
+        fiberTemplateId,
+        same,
+        steps: [carbStep(template, carb), ...cook, plating],
+        time: recipeTime(template, carb, protein, fibers, { ...parts, prep, same, fiberTemplateId }),
+        keyPoint: recipeKeyPoint(template, protein, fibers, fiberTemplateId),
+        tools: [...new Set([template, ...(fiberTemplateId === "stew" ? [templateById.stew] : [])].flatMap((item) => item.tools.split(" / ")))]
+      };
     }
 
     function buildFinalRecipe() {
       const { carb, protein, fibers, template } = selectedFoodObjects();
-      const fiberNames = fibers.map((food) => food.name).join("、");
-      const fiberTemplateId = bestFiberTemplateId(fibers, template);
-      const same = fiberTemplateId === template.id;
+      const fiberNames = foodNames(fibers);
+      const plan = cookingPlan(template, carb, protein, fibers);
       const proteinDish = proteinDishTitle(template, protein);
       const fiberDish = fiberDishTitle(template, fibers);
       const dishGroups = [proteinDish, fiberDish, carb.name];
-      const menu = same
+      const menu = plan.same
         ? `${dishVerbForTemplate(template.id)}：${protein.name} + ${fiberNames}（配${carb.name}）`
         : dishGroups.join(" + ");
       const proteinPortion = protein.id === "egg" ? "鸡蛋 1–2 个" : `${protein.name}约 1 个掌心`;
@@ -2984,15 +3122,15 @@
         imageAlt: `${protein.name}、${fiberNames}和${carb.name}食材组合图`,
         seasonal: [...new Set([carb, protein, ...fibers].flatMap((food) => food.seasonal))],
         templateId: template.id,
-        tools: [...new Set([template, ...(fiberTemplateId === "stew" ? [templateById.stew] : [])].flatMap((item) => item.tools.split(" / ")))],
-        time: recipeTime(template, carb, protein, fibers),
+        tools: plan.tools,
+        time: plan.time,
         difficulty: "简单",
         ingredients: [carb.name, protein.name, ...fibers.map((food) => food.name), "姜蒜可选", "醋 / 低钠酱油 / 胡椒"],
         portionNote: `${carb.name}午餐约 1 拳、晚餐约半拳；${proteinPortion}；${fiberNames}补到约 2 拳 / 半盘以上。`,
         familyPortionNote: `${carb.name}加到正常主食量，${protein.name}和蔬菜按人数放大。`,
-        keyJudgement: recipeKeyPoint(template, protein, fibers),
+        keyJudgement: plan.keyPoint,
         fallback: template.fallback,
-        steps: buildFinalSteps(template, carb, protein, fibers)
+        steps: plan.steps
       };
     }
 
