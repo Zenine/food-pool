@@ -27,10 +27,6 @@ SOURCE_URL = (
     "files/1732845128308_77058.pdf"
 )
 
-REGIONS = [
-    ("东北", "表 3.1"), ("西北", "表 3.2"), ("华北", "表 3.3"), ("华东", "表 3.4"),
-    ("华中", "表 3.5"), ("西南", "表 3.6"), ("华南", "表 3.7"),
-]
 # 食材池入选：在全部 84 套食谱中出现的套数 >= POOL_MIN_RECIPES（同一套里出现多次只记 1 次）
 POOL_MIN_RECIPES = 5
 SEASONS = {"春": "spring", "夏": "summer", "秋": "autumn", "冬": "winter"}
@@ -49,8 +45,8 @@ NAME_OVERRIDES = {
     "青花椒蒸鱼": "蒸鱼", "粉蒸蒲公英": None, "药膳烧鸡": "烧鸡", "补气猪心汤": "猪心汤",
     "百合炒鸡": "西芹炒鸡", "肉末豆腐蒸槐花": "肉末蒸豆腐",
 }
-NAME_FALSE_POSITIVE = ["桂花鱼"]
-NAME_SHORT_FORMS = {"火麻仁": ["麻仁"], "甜杏仁": ["杏仁"]}  # 菜名里的简称  # 菜名里含禁用词但并非该材料
+NAME_PATTERNS = {"桂花": "桂花(?!鱼)"}  # 桂花鱼是鱼名，不是桂花
+NAME_SHORT_FORMS = {"火麻仁": ["麻仁"], "甜杏仁": ["杏仁"]}  # 菜名里的简称
 
 # 与页面原有食材同义的写法 -> 现有 id（不新增条目）
 EXISTING_ALIASES = {
@@ -316,11 +312,11 @@ def filter_dish(dish):
     terms = list(BANNED)
     for base in removed:
         terms += NAME_SHORT_FORMS.get(base, [])
-    for term in terms:
-        if term in name and not any(fp in name for fp in NAME_FALSE_POSITIVE):
-            name = name.replace(term, "")
-            if term in BANNED:
-                removed.append(term)
+    # 先删长词，免得“黄菊花”只删掉“菊花”留下“黄”
+    for term in sorted(terms, key=len, reverse=True):
+        name, hits = re.subn(NAME_PATTERNS.get(term, re.escape(term)), "", name)
+        if hits and term in BANNED:
+            removed.append(term)
     if dish["rawname"] in NAME_OVERRIDES:
         if NAME_OVERRIDES[dish["rawname"]] is None:
             return None, removed

@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import re
 import subprocess
@@ -410,7 +411,7 @@ const recipe = buildFinalRecipe();
 
     assert 1 <= len(result["templates"]) <= 3
     assert "blanch" in result["templates"]
-    assert "cold-mix" in result["templates"]
+    assert "cold-mix" not in result["templates"], "鱼不凉拌，配菜仍单独凉拌"
     assert "steam-pan" not in result["templates"], "不匹配的模板应被强制隐藏"
     assert result["menuTitle"] == "白灼鱼类（鲈鱼 / 草鱼） + 凉拌紫甘蓝、莴笋 + 燕麦"
     assert result["dishGroups"] == ["白灼鱼类（鲈鱼 / 草鱼）", "凉拌紫甘蓝、莴笋", "燕麦"]
@@ -1597,3 +1598,99 @@ for (const protein of dishProteins) for (const fibers of fiberPairs) {
     )
     assert result["checked"] > 40000
     assert result["bad"] == []
+
+
+# ---- 2026-12-26 审阅：虾鱼蛋豆只配合适的做法并写清熟透、单份蔬菜耗时、菜名去词 ----
+
+
+def test_shrimp_fish_egg_and_tofu_only_get_suitable_methods() -> None:
+    result = run_food_pool_probe(
+        REVIEW_HELPERS
+        + """
+const methods = {};
+for (const protein of ["shrimp", "fish", "egg", "tofu", "dried-tofu", "tofu-skin"]) for (const fibers of fiberPairs) {
+  const cards = pick("brown-rice", protein, fibers);
+  if (!cards.length) report("没有做法", byId[protein].name, fibers.join("、"));
+  for (const card of cards) {
+    checked += 1;
+    if (protein !== "fish" && card.keyPoint.includes("鱼肉")) report("要点说的是鱼", byId[protein].name, card.id);
+    (methods[protein] ||= new Set()).add(card.id);
+  }
+}
+const allowed = Object.fromEntries(Object.keys(methods).map((id) => [id, COOKING_TEMPLATES.filter((t) => proteinAllows(t, byId[id])).map((t) => t.id).sort()]));
+({ checked, bad, allowed, methods: Object.fromEntries(Object.entries(methods).map(([k, v]) => [k, [...v]])) });
+"""
+    )
+    assert result["bad"] == []
+    assert result["checked"] > 6 * 1035
+    assert result["allowed"] == {
+        "shrimp": ["blanch", "cold-mix", "soup", "steam", "stir-fry"],
+        "fish": ["blanch", "soup", "steam"],
+        "egg": ["cold-mix", "soup", "steam", "stir-fry"],
+        "tofu": ["cold-mix", "soup", "steam", "stir-fry"],
+        "dried-tofu": ["cold-mix", "stir-fry"],
+        "tofu-skin": ["cold-mix", "soup", "stir-fry"],
+    }
+    for protein, methods in result["methods"].items():
+        assert set(methods) <= set(result["allowed"][protein]), (protein, methods)
+
+
+def test_fish_and_shrimp_say_how_to_tell_done_in_every_method() -> None:
+    result = run_food_pool_probe(
+        REVIEW_HELPERS
+        + """
+const done = { fish: "鱼肉完全变白、能轻松离骨", shrimp: "虾全部变红、中间不透明" };
+done[idOf("虾仁")] = done.shrimp;
+for (const protein of Object.keys(done)) for (const fibers of fiberPairs) {
+  for (const card of pick("brown-rice", protein, fibers)) {
+    checked += 1;
+    const recipe = recipeWith(card.id);
+    const tag = `${recipe.menuTitle} | ${card.id}`;
+    const own = cookSteps(recipe).find((step) => step.includes(byId[protein].name)) || "";
+    if (!own.includes(done[protein]) || !minutes(own).length) report("步骤没写熟透和时间", tag, own);
+    if (!recipe.keyJudgement.includes(done[protein])) report("要点没写熟透", tag, recipe.keyJudgement);
+    if (/刚变色|刚熟|切薄/.test([recipe.keyJudgement, ...recipe.steps].join(" "))) report("短时做法", tag, own);
+  }
+}
+({ checked, bad });
+"""
+    )
+    assert result["checked"] > 3 * 1035
+    assert result["bad"] == []
+
+
+def test_split_dish_time_covers_one_plate_of_vegetables() -> None:
+    result = run_food_pool_probe(
+        REVIEW_HELPERS
+        + """
+const missing = COOKING_TEMPLATES.filter((template) => !/^\\d+-\\d+ 分钟$/.test(template.sideTime || "")).map((template) => template.id);
+if (!missing.length) for (const protein of dishProteins) for (const fibers of fiberPairs) {
+  for (const card of pick("brown-rice", protein.id, fibers)) {
+    const recipe = recipeWith(card.id);
+    if (samePot(recipe)) continue;
+    checked += 1;
+    const side = parseTime(templateById[bestFiberTemplateId(fibers.map((id) => byId[id]), templateById[card.id])].sideTime);
+    const time = parseTime(recipe.time);
+    if (time[0] < side[0] || time[1] < side[1]) report(recipe.menuTitle, recipe.time, side.join("-"));
+  }
+}
+({ missing, checked, bad });
+"""
+    )
+    assert result["missing"] == [], "每个做法都要写单做一份蔬菜的耗时"
+    assert result["checked"] > 1000
+    assert result["bad"] == []
+
+
+def test_dish_name_cleanup_removes_longest_terms_first() -> None:
+    spec = importlib.util.spec_from_file_location("build_food_pool_nhc", NHC_BUILD_SCRIPT)
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+
+    def cleaned(name: str) -> str:
+        return build.filter_dish({"rawname": name, "name": name, "items": []})[0]["name"]
+
+    assert cleaned("黄菊花小米粥") == "小米粥"
+    assert cleaned("花椒桂花鱼") == "桂花鱼"
+    assert cleaned("清蒸桂花鱼") == "清蒸桂花鱼"
+    assert cleaned("桂花莲藕") == "莲藕"
