@@ -1,5 +1,6 @@
 # CHANGELOG
 
+- 2026-12-27 删除已落实的审阅报告4份（`docs/reviews/`、`docs/archive/reviews/`）。
 - 2026-12-26 限定虾、鱼、鸡蛋和豆制品的合适做法，补写虾、虾仁和鱼的熟透判断与时间（`site/index.html`、测试）。
 - 2026-12-26 统一单份蔬菜的耗时算法，精简选餐步骤的展开代码（`site/index.html`、测试）。
 - 2026-12-26 修正菜名去词残留和桂花鱼误放行，删除无用的地区表（`scripts/build_food_pool_nhc.py`、测试）。
